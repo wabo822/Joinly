@@ -1,0 +1,493 @@
+/* JoinLy — feuille de style externe (cours CSS Parties 1 et 2) */
+
+* {
+	box-sizing: border-box;
+}
+
+:root {
+	--blanc: #ffffff;
+	--fond: #f4f7fb;
+	--bleu: #1d4f91;
+	--bleu-marine: #12305c;
+	--bleu-clair: #2b6cb0;
+	--corail: #e07a5f;
+	--texte: #1a1a1a;
+	--texte-doux: #4a5568;
+	--bordure: #d5deea;
+	--ok: #1f7a4d;
+	--erreur: #b42318;
+	--ombre: 0 8px 20px rgba(18, 48, 92, 0.08);
+	--rayon: 12px;
+}
+
+body {
+	margin: 0;
+	font-family: "Segoe UI", Arial, sans-serif;
+	color: var(--texte);
+	background-color: var(--fond);
+	line-height: 1.5;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+}
+
+a {
+	color: var(--bleu);
+	text-decoration: none;
+}
+
+a:hover,
+a:focus-visible {
+	text-decoration: underline;
+}
+
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+	outline: 3px solid var(--bleu-clair);
+	outline-offset: 2px;
+}
+
+/* En-tête et navigation (Flexbox) */
+
+.entete {
+	background-color: var(--blanc);
+	border-bottom: 1px solid var(--bordure);
+}
+
+.entete-contenu {
+	max-width: 1100px;
+	margin-left: auto;
+	margin-right: auto;
+	padding: 0.75rem 1.25rem;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+
+.logo img {
+	display: block;
+	width: 140px;
+	height: auto;
+}
+
+.entete nav ul {
+	list-style-type: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 1rem;
+}
+
+.entete nav a {
+	color: var(--bleu-marine);
+	font-weight: 600;
+}
+
+.lien-inscription {
+	display: inline-block;
+	background-color: var(--bleu);
+	color: var(--blanc);
+	padding: 0.4rem 0.9rem;
+	border-radius: 999px;
+}
+
+.lien-inscription:hover,
+.lien-inscription:focus-visible {
+	background-color: var(--bleu-marine);
+	color: var(--blanc);
+	text-decoration: none;
+}
+
+.form-deconnexion {
+	margin: 0;
+}
+
+.form-deconnexion input[type="submit"] {
+	background: none;
+	border: none;
+	padding: 0;
+	color: var(--bleu-marine);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.form-deconnexion input[type="submit"]:hover,
+.form-deconnexion input[type="submit"]:focus-visible {
+	text-decoration: underline;
+}
+
+/* Contenu principal */
+
+.contenu {
+	max-width: 1100px;
+	margin-left: auto;
+	margin-right: auto;
+	padding: 1.5rem 1.25rem 3rem 1.25rem;
+	min-height: 70vh;
+}
+
+.bandeau {
+	background: linear-gradient(160deg, var(--bleu) 0%, var(--bleu-marine) 100%);
+	color: var(--blanc);
+	padding: 2.5rem 1.75rem;
+	border-radius: var(--rayon);
+	box-shadow: var(--ombre);
+	margin-bottom: 2rem;
+}
+
+.bandeau h1 {
+	margin: 0 0 0.75rem 0;
+	font-size: 2rem;
+}
+
+.bandeau p {
+	margin: 0 0 1.25rem 0;
+	max-width: 40rem;
+}
+
+.bandeau .actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+h1,
+h2 {
+	color: var(--bleu-marine);
+	margin-top: 0;
+}
+
+/* Boutons */
+
+.bouton {
+	display: inline-block;
+	background-color: var(--bleu);
+	color: var(--blanc);
+	padding: 0.55rem 1.1rem;
+	border-radius: 999px;
+	border: 2px solid var(--bleu);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	text-align: center;
+	transition: background-color 0.2s ease;
+}
+
+.bouton:hover,
+.bouton:focus-visible {
+	background-color: var(--bleu-marine);
+	border-color: var(--bleu-marine);
+	color: var(--blanc);
+	text-decoration: none;
+}
+
+.bouton-secondaire {
+	background-color: var(--blanc);
+	color: var(--bleu);
+}
+
+.bouton-secondaire:hover,
+.bouton-secondaire:focus-visible {
+	background-color: var(--fond);
+	color: var(--bleu-marine);
+}
+
+.bouton-corail {
+	background-color: var(--corail);
+	border-color: var(--corail);
+}
+
+.bouton-corail:hover,
+.bouton-corail:focus-visible {
+	background-color: #c65d44;
+	border-color: #c65d44;
+}
+
+.bouton-danger {
+	background-color: var(--erreur);
+	border-color: var(--erreur);
+}
+
+/* Cartes d'activités (Grid) */
+
+.grille-activites {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	gap: 1.25rem;
+}
+
+.carte {
+	background-color: var(--blanc);
+	border: 1px solid var(--bordure);
+	border-radius: var(--rayon);
+	padding: 1.2rem;
+	box-shadow: var(--ombre);
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.carte h2,
+.carte h3 {
+	margin: 0;
+	font-size: 1.15rem;
+}
+
+.carte p {
+	margin: 0;
+	color: var(--texte-doux);
+}
+
+.badge {
+	display: inline-block;
+	align-self: flex-start;
+	background-color: #e8eef8;
+	color: var(--bleu);
+	padding: 0.15rem 0.55rem;
+	border-radius: 999px;
+	font-size: 0.8rem;
+	font-weight: 600;
+}
+
+.places {
+	color: var(--corail);
+	font-weight: 700;
+}
+
+.carte .actions {
+	margin-top: auto;
+	padding-top: 0.75rem;
+}
+
+/* Formulaires */
+
+form.formulaire {
+	background-color: var(--blanc);
+	border: 1px solid var(--bordure);
+	border-radius: var(--rayon);
+	padding: 1.25rem;
+	max-width: 32rem;
+	box-shadow: var(--ombre);
+}
+
+form.formulaire-filtre {
+	max-width: none;
+	margin-bottom: 1.5rem;
+}
+
+fieldset {
+	border: 1px solid var(--bordure);
+	border-radius: 8px;
+	padding: 1rem;
+	margin: 0 0 1rem 0;
+}
+
+legend {
+	font-weight: 700;
+	color: var(--bleu-marine);
+	padding: 0 0.4rem;
+}
+
+label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 0.25rem;
+}
+
+.champ {
+	margin-bottom: 0.9rem;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+input[type="time"],
+input[type="number"],
+select,
+textarea {
+	width: 100%;
+	padding: 0.5rem 0.65rem;
+	border: 1px solid var(--bordure);
+	border-radius: 8px;
+	font: inherit;
+	background-color: var(--blanc);
+}
+
+textarea {
+	min-height: 7rem;
+	resize: vertical;
+}
+
+/* Messages, fiches, tableaux */
+
+.message {
+	padding: 0.8rem 1rem;
+	border-radius: 8px;
+	background-color: #e8eef8;
+	border: 1px solid var(--bordure);
+}
+
+.message-ok {
+	background-color: #e8f6ee;
+	border-color: #b7e0c6;
+	color: var(--ok);
+}
+
+.message-erreur {
+	background-color: #fdecea;
+	border-color: #f5c2be;
+	color: var(--erreur);
+}
+
+.fiche {
+	background-color: var(--blanc);
+	border: 1px solid var(--bordure);
+	border-radius: var(--rayon);
+	padding: 1.5rem;
+	box-shadow: var(--ombre);
+}
+
+.fiche dl {
+	display: grid;
+	grid-template-columns: 10rem 1fr;
+	gap: 0.4rem 1rem;
+}
+
+.fiche dt {
+	font-weight: 700;
+	color: var(--bleu-marine);
+}
+
+.fiche dd {
+	margin: 0;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	background-color: var(--blanc);
+	border: 1px solid var(--bordure);
+}
+
+th,
+td {
+	border-bottom: 1px solid var(--bordure);
+	padding: 0.6rem 0.75rem;
+	text-align: left;
+}
+
+th {
+	background-color: #e8eef8;
+	color: var(--bleu-marine);
+}
+
+.actions-ligne {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+	margin-top: 1.25rem;
+}
+
+.pied {
+	background-color: var(--bleu-marine);
+	color: var(--blanc);
+	text-align: center;
+	padding: 1.25rem;
+	font-size: 0.9rem;
+}
+
+.pied nav ul {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 1rem;
+	list-style: none;
+	margin: 0 0 0.75rem 0;
+	padding: 0;
+}
+
+.pied a {
+	color: var(--blanc);
+}
+
+.pied a:hover,
+.pied a:focus-visible {
+	text-decoration: underline;
+}
+
+.pied p {
+	margin: 0;
+}
+
+.compte-intro {
+	margin-bottom: 1rem;
+}
+
+/* Page d'accueil : 2 blocs */
+
+.bloc-intro {
+	display: grid;
+	grid-template-columns: 2fr 1fr;
+	gap: 1.25rem;
+	margin-bottom: 2rem;
+}
+
+.bloc-intro article,
+.bloc-intro aside {
+	background-color: var(--blanc);
+	border: 1px solid var(--bordure);
+	border-radius: var(--rayon);
+	padding: 1.25rem;
+	box-shadow: var(--ombre);
+}
+
+/* Responsive */
+
+@media (max-width: 700px) {
+	.entete-contenu {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.entete nav ul {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.bandeau h1 {
+		font-size: 1.6rem;
+	}
+
+	.fiche dl {
+		grid-template-columns: 1fr;
+	}
+
+	.bloc-intro {
+		grid-template-columns: 1fr;
+	}
+
+	table {
+		font-size: 0.9rem;
+	}
+}
+
+.form-en-ligne {
+	display: inline;
+	margin: 0;
+}
+
+.form-en-ligne input[type="submit"] {
+	padding: 0.25rem 0.7rem;
+	font-size: 0.85rem;
+}
