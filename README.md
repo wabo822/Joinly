@@ -1,120 +1,122 @@
-# JoinLy 简化版（PHP + MySQL）
+# JoinLy – version simplifiée (PHP + MySQL)
 
-这是给 ISEP **APP Info** 课程用的 JoinLy 简化版：活动报名网站，技术栈与课上一致（HTML5、CSS、过程式 PHP、mysqli 预处理、MySQL/InnoDB/utf8mb4）。
+[中文版](README.zh.md)
 
-线上演示：[https://isep2.wangjiahan.com](https://isep2.wangjiahan.com)  
-不要改 [https://isep.wangjiahan.com](https://isep.wangjiahan.com) 上的原版 JoinLy（Flask + PostgreSQL）。
+Version simplifiée de JoinLy réalisée pour l'**APP Informatique** de l'ISEP : un site d'inscription à des activités, avec les technologies vues en cours (HTML5, CSS, PHP procédural, requêtes préparées mysqli, MySQL/InnoDB/utf8mb4).
 
-## 作业要求对照
+Démo en ligne : [https://isep2.wangjiahan.com](https://isep2.wangjiahan.com)  
+La version complète de JoinLy (Flask + PostgreSQL) reste sur [https://isep.wangjiahan.com](https://isep.wangjiahan.com) et n'est pas modifiée.
 
-课程强制项来自《Livret organisation détaillée APP Informatique – 2026-2027 – S5》第 6–7 页的「cahier des charges」（优先级 élevée 必须完成）。原项目也写在 [docs/cahier-des-charges-joinly.md](https://github.com/wabo822/G1Dlab_joinly/blob/main/docs/cahier-des-charges-joinly.md)（F01–F12，以及活动相关的 J01–J07）。
+## Correspondance avec le cahier des charges
 
-本版本覆盖这些高优先级项：首页、带不同资料类型的注册、登录与退出、资料编辑、公开 FAQ、页脚中的 CGU 与法律声明、按关键字搜索、管理用户与权限（含停用账户）、管理 FAQ / CGU / 法律声明、联系表单。另保留活动目录、详情、发布与修改、报名与取消、查看报名名单。
+Les exigences obligatoires viennent du « cahier des charges » du *Livret organisation détaillée APP Informatique – 2026-2027 – S5* (pages 6–7, priorité élevée). Le projet d'origine les détaille aussi dans [docs/cahier-des-charges-joinly.md](https://github.com/wabo822/G1Dlab_joinly/blob/main/docs/cahier-des-charges-joinly.md) (F01–F12 et J01–J07 pour les activités).
 
-未做中低优先级项：忘记密码邮件、站内信、论坛、多语言、无障碍专项、真正的付款。列表页只用一个关键字搜索（标题、描述或城市），不再做单独的城市 / 类别 / 日期筛选和分页。
+Cette version couvre les points de priorité élevée : page d'accueil, inscription avec différents types de profil, connexion et déconnexion, modification du profil, FAQ publique, CGU et mentions légales dans le pied de page, recherche par mot-clé, gestion des utilisateurs et des droits (y compris la désactivation d'un compte), gestion de la FAQ, des CGU et des mentions légales, formulaire de contact. On garde aussi le catalogue d'activités, la page de détail, la création et la modification d'activités, l'inscription et la désinscription, et la liste des inscrits.
 
-## 在 XAMPP 里打开
+Non réalisé (priorité moyenne ou faible) : mot de passe oublié par e-mail, messagerie interne, forum, multilingue, accessibilité avancée, vrai paiement. La liste des activités n'a qu'une recherche par mot-clé (titre, description ou ville), sans filtres séparés ni pagination.
 
-1. 把整个 `joinly-simple` 文件夹复制到 XAMPP 的网站目录：
-   - Windows：`C:\xampp\htdocs\joinly-simple`
-   - macOS：`/Applications/XAMPP/htdocs/joinly-simple`
-   - Linux：`/opt/lampp/htdocs/joinly-simple`
-2. 打开 XAMPP，启动 **Apache** 和 **MySQL**。
-3. 打开 phpMyAdmin：[http://localhost/phpmyadmin](http://localhost/phpmyadmin)
-4. 点「导入」，选择本目录里的 `sql/schema.sql`，再执行。  
-   这个文件会建立数据库 `joinly_simple`、业务表和外键，并写入演示数据。  
-   若数据库已经存在、只想补新表（FAQ、法律页、联系消息、账户状态），导入 `sql/upgrade.sql`。它只做追加，不会删除已有数据。
-5. 在浏览器打开：[http://localhost/joinly-simple/](http://localhost/joinly-simple/)
+## Lancer le site avec XAMPP
 
-如果网页提示无法连接数据库，检查 Apache / MySQL 是否已启动，或按你的 XAMPP 设置修改 `config.php`（默认是 `localhost`、用户 `root`、密码为空、数据库 `joinly_simple`）。
+1. Copier le dossier `joinly-simple` dans le répertoire web de XAMPP :
+   - Windows : `C:\xampp\htdocs\joinly-simple`
+   - macOS : `/Applications/XAMPP/htdocs/joinly-simple`
+   - Linux : `/opt/lampp/htdocs/joinly-simple`
+2. Ouvrir XAMPP et démarrer **Apache** et **MySQL**.
+3. Ouvrir phpMyAdmin : [http://localhost/phpmyadmin](http://localhost/phpmyadmin)
+4. Cliquer sur « Importer », choisir `sql/schema.sql` dans ce dossier, puis exécuter.  
+   Ce fichier crée la base `joinly_simple`, les tables, les clés étrangères et les données de démonstration.  
+   Si la base existe déjà et qu'il manque seulement les nouvelles tables (FAQ, pages légales, messages de contact, statut des comptes), importer `sql/upgrade.sql`. Il ajoute sans rien supprimer.
+5. Ouvrir dans le navigateur : [http://localhost/joinly-simple/](http://localhost/joinly-simple/)
 
-## 演示账号
+Si la page indique que la connexion à la base a échoué, vérifier qu'Apache et MySQL sont démarrés, ou adapter `config.php` à votre XAMPP (par défaut : `localhost`, utilisateur `root`, mot de passe vide, base `joinly_simple`).
 
-密码都是 `demo123`（仅供作业演示，密码明文存放，原因见下文）。
+## Comptes de démonstration
 
-| 邮箱 | 角色 | 说明 |
+Mot de passe pour tous : `demo123` (pour la démo uniquement, stocké en clair, voir plus bas).
+
+| E-mail | Rôle | Remarque |
 |---|---|---|
-| `alice@demo.fr` | 参与者（membre） | 已报名几场活动 |
-| `bob@demo.fr` | 组织者 | 发布了巴黎、马赛的活动 |
-| `asso@demo.fr` | 组织者（协会） | 发布了里昂、枫丹白露的活动 |
-| `admin@demo.fr` | 管理员 | 可进入管理页 |
+| `alice@demo.fr` | Participant (membre) | Inscrite à plusieurs activités |
+| `bob@demo.fr` | Organisateur | Activités à Paris et Marseille |
+| `asso@demo.fr` | Organisateur (association) | Activités à Lyon et Fontainebleau |
+| `admin@demo.fr` | Administrateur | Accès à la page d'administration |
 
-## 这个版本做了什么
+## Fonctionnalités
 
-- 首页介绍，并展示 3 场即将开始的活动
-- 活动列表：用关键字搜索标题、描述或城市（GET 表单）
-- 活动详情：地点、时间、剩余名额
-- 注册 / 登录 / 退出
-- 编辑个人资料（姓名、邮箱、资料类型、可选改密码）
-- 报名与取消报名（名额用子查询计算）
-- 组织者发布或修改活动、查看已报名名单、删除自己的活动
-- 管理页：用户与权限、停用或重新启用账户、FAQ、CGU 与法律声明、联系消息、活动列表
-- FAQ、联系、CGU、法律声明（页脚可进入）
+- Accueil avec présentation et les 3 prochaines activités
+- Liste des activités avec recherche par mot-clé sur le titre, la description ou la ville (formulaire GET)
+- Détail d'une activité : lieu, date, places restantes
+- Inscription, connexion, déconnexion
+- Modification du profil (nom, e-mail, type de profil, changement de mot de passe facultatif)
+- Inscription et désinscription à une activité (places calculées par sous-requête)
+- Espace organisateur : créer ou modifier une activité, voir les inscrits, supprimer ses activités
+- Administration : utilisateurs et droits, désactiver ou réactiver un compte, FAQ, CGU et mentions légales, messages de contact, liste des activités
+- FAQ, contact, CGU, mentions légales (accessibles depuis le pied de page)
 
-## 对照线上 JoinLy，这里故意没有的功能
+## Volontairement absent par rapport au JoinLy complet
 
-- Stripe 支付、退款、席位预留
-- 邮件（确认码、提醒、带二维码的门票邮件）
-- Google 登录
-- 推荐、排行榜、兴趣标签
-- 收藏活动、关注组织者
-- 评价与评论
-- 地图（Leaflet / GPS 坐标）
-- 门票短码、二维码检票
-- DeepSeek 聊天助手、MCP
-- 头像 / 封面 / 海报上传
-- 取消政策、站内通知
-- 管理员图表、CSV 导出、审计日志、以他人身份查看、法律页历史版本
-- 密码重置邮件、速率限制
-- 按热度、价格、评分排序
+- Paiement Stripe, remboursements, réservation de places
+- E-mails (codes de confirmation, rappels, billets avec QR code)
+- Connexion Google
+- Recommandations, classements, centres d'intérêt
+- Favoris, abonnement aux organisateurs
+- Avis et commentaires
+- Carte (Leaflet / coordonnées GPS)
+- Codes de billet, contrôle par QR code
+- Assistant de discussion DeepSeek, MCP
+- Envoi d'avatar, de couverture ou d'affiche
+- Politique d'annulation, notifications
+- Graphiques admin, export CSV, journal d'audit, connexion en tant qu'un autre utilisateur, historique des pages légales
+- E-mail de réinitialisation du mot de passe, limitation de débit
+- Tri par popularité, prix ou note
 
-## 文件说明
+## Fichiers
 
 ```text
 joinly-simple/
-├── index.php                 首页
-├── activites.php             活动列表与搜索
-├── activite.php              活动详情
-├── inscription.php           注册表单
+├── index.php                 Accueil
+├── activites.php             Liste et recherche des activités
+├── activite.php              Détail d'une activité
+├── inscription.php           Formulaire d'inscription
 ├── traitement_inscription.php
-├── connexion.php             登录表单
+├── connexion.php             Formulaire de connexion
 ├── traitement_connexion.php
 ├── deconnexion.php
-├── compte.php                我的账户与资料编辑
+├── compte.php                Mon compte et modification du profil
 ├── traitement_profil.php
-├── traitement_inscription_activite.php   报名或取消
-├── organisateur.php          组织者空间（含报名名单）
-├── creer_activite.php        发布或修改活动
+├── traitement_inscription_activite.php   Inscription ou désinscription
+├── organisateur.php          Espace organisateur (avec la liste des inscrits)
+├── creer_activite.php        Créer ou modifier une activité
 ├── traitement_creer_activite.php
 ├── traitement_supprimer_activite.php
-├── admin.php                 管理
+├── admin.php                 Administration
 ├── traitement_admin.php
 ├── faq.php
 ├── contact.php
 ├── traitement_contact.php
 ├── cgu.php
 ├── mentions.php
-├── config.php                数据库连接与共用函数
-├── css/style.css             外部样式表
-├── img/                      标志
-├── sql/schema.sql            建库、建表、演示数据
-├── sql/upgrade.sql           已有数据库的追加更新
+├── config.php                Connexion à la base et fonctions communes
+├── css/style.css             Feuille de style externe
+├── img/                      Logo
+├── sql/schema.sql            Création de la base, des tables et des données de démo
+├── sql/upgrade.sql           Mise à jour d'une base existante
 └── README.md
 ```
 
-表单都是 `method="post"`（搜索除外，用 GET），在对应的 `traitement_*.php` 里用 `isset`、非空和 `trim` 校验，再用 `mysqli` 的 `prepare` 和 `bind_param` 访问数据库（没有用户输入的查询直接用 `query`）。页面输出用 `htmlspecialchars`。没有 JavaScript。
+Tous les formulaires utilisent `method="post"` (sauf la recherche, en GET). Les fichiers `traitement_*.php` vérifient les champs avec `isset`, le test de chaîne vide et `trim`, puis accèdent à la base avec `prepare` et `bind_param` de `mysqli` (les requêtes sans saisie utilisateur passent par `query`). L'affichage utilise `htmlspecialchars`. Pas de JavaScript.
 
-## 清单外、但这里不得不用的写法
+## Ce qui dépasse le programme du cours
 
-课上 PHP Partie 1 / Atelier **还没有讲**下面这些，但登录和多页面共用连接少不了它们。作业答辩时可以主动说明：
+Les points suivants n'ont **pas encore** été vus en PHP Partie 1 / Atelier, mais la connexion et le partage de la base entre les pages en ont besoin. On peut les expliquer à la soutenance :
 
 1. **`require "config.php"`**  
-   Partie 1 没有教 `include` / `require`。为了不把数据库连接复制到每个文件里，各页面用这一行引入 `config.php`。
-2. **`session_start()` 和 `$_SESSION`**  
-   Cookie / Session 的具体写法要等 PHP Partie 2（课表在 2026-12-04）。这里只用最简单的做法：登录成功后把用户编号、姓名和角色放进 `$_SESSION`，退出时 `unset` 再 `session_destroy()`。没有用 `header("Location: ...")` 跳转，成功或失败都在当前页显示说明，再给一个返回链接（和 Atelier 的处理页一样）。
-3. **密码明文存放**  
-   `password_hash` / `password_verify` 课上还没讲，所以演示账号的密码按原样存进数据库，只适合作业演示，不宜当作真实服务使用。
+   `include` / `require` ne sont pas vus en Partie 1. Pour ne pas recopier la connexion à la base dans chaque fichier, chaque page inclut `config.php` avec cette ligne.
+2. **`session_start()` et `$_SESSION`**  
+   Les cookies et sessions sont au programme de PHP Partie 2 (le 4 décembre 2026). On garde la version la plus simple : après la connexion, l'identifiant, le nom et le rôle sont mis dans `$_SESSION`, et la déconnexion fait `unset` puis `session_destroy()`. Pas de redirection avec `header("Location: ...")` : la page de traitement affiche le résultat avec un lien de retour, comme dans l'Atelier.
+3. **Mots de passe en clair**  
+   `password_hash` / `password_verify` ne sont pas encore vus, donc les mots de passe de démo sont stockés tels quels. À réserver à la démo, pas à un vrai service.
 4. **`get_result()` / `fetch_assoc()`**  
-   Atelier 只示范了预处理 **插入**。要列出活动或用户，读取 `SELECT` 的结果时用了 mysqli 的 `get_result` 和 `fetch_assoc`（XAMPP 默认可用）。循环用 `while`，不用 `foreach`。
+   L'Atelier ne montre que l'**insertion** préparée. Pour lister les activités ou les utilisateurs, on lit le résultat d'un `SELECT` avec `get_result` et `fetch_assoc` de mysqli (disponibles par défaut dans XAMPP). Les boucles utilisent `while`, pas `foreach`.
 
-其它都尽量留在清单里：语义 HTML、外部 CSS（变量、Flex、Grid、`@media`、`transition`、`:focus-visible`）、过程式 PHP、mysqli 预处理、InnoDB 外键、JOIN、子查询、`GROUP BY`、首页的 `LIMIT 3`。
+Le reste suit le programme : HTML sémantique, CSS externe (variables, Flex, Grid, `@media`, `transition`, `:focus-visible`), PHP procédural, requêtes préparées mysqli, clés étrangères InnoDB, JOIN, sous-requêtes, `GROUP BY`, `LIMIT 3` sur l'accueil.
