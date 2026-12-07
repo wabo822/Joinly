@@ -22,10 +22,6 @@ ecrire_entete("Accueil");
 			<li>Si vous êtes organisateur, publiez une activité et suivez la liste des inscrits.</li>
 		</ol>
 	</article>
-	<aside>
-		<h2>Cette version</h2>
-		<p>Version simplifiée réalisée pour le cours APP Info : HTML, CSS, PHP et MySQL. Pas de paiement en ligne, pas de carte, pas de messagerie.</p>
-	</aside>
 </section>
 
 <section>
