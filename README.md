@@ -24,8 +24,7 @@ Non réalisé (priorité moyenne ou faible) : mot de passe oublié par e-mail, m
 2. Ouvrir XAMPP et démarrer **Apache** et **MySQL**.
 3. Ouvrir phpMyAdmin : [http://localhost/phpmyadmin](http://localhost/phpmyadmin)
 4. Cliquer sur « Importer », choisir `sql/schema.sql` dans ce dossier, puis exécuter.  
-   Ce fichier crée la base `joinly_simple`, les tables, les clés étrangères et les données de démonstration.  
-   Si la base existe déjà et qu'il manque seulement les nouvelles tables (FAQ, pages légales, messages de contact, statut des comptes), importer `sql/upgrade.sql`. Il ajoute sans rien supprimer.
+   Ce fichier crée la base `joinly_simple`, les tables, les clés étrangères et les données de démonstration.
 5. Ouvrir dans le navigateur : [http://localhost/joinly-simple/](http://localhost/joinly-simple/)
 
 Si la page indique que la connexion à la base a échoué, vérifier qu'Apache et MySQL sont démarrés, ou adapter `config.php` à votre XAMPP (par défaut : `localhost`, utilisateur `root`, mot de passe vide, base `joinly_simple`).
@@ -102,7 +101,6 @@ joinly-simple/
 ├── js/dashboard.js           Graphiques Chart.js du tableau de bord
 ├── img/                      Logo
 ├── sql/schema.sql            Création de la base, des tables et des données de démo
-├── sql/upgrade.sql           Mise à jour d'une base existante
 └── README.md
 ```
 

@@ -24,8 +24,7 @@
 2. 打开 XAMPP，启动 **Apache** 和 **MySQL**。
 3. 打开 phpMyAdmin：[http://localhost/phpmyadmin](http://localhost/phpmyadmin)
 4. 点「导入」，选择本目录里的 `sql/schema.sql`，再执行。  
-   这个文件会建立数据库 `joinly_simple`、业务表和外键，并写入演示数据。  
-   若数据库已经存在、只想补新表（FAQ、法律页、联系消息、账户状态），导入 `sql/upgrade.sql`。它只做追加，不会删除已有数据。
+   这个文件会建立数据库 `joinly_simple`、业务表和外键，并写入演示数据。
 5. 在浏览器打开：[http://localhost/joinly-simple/](http://localhost/joinly-simple/)
 
 如果网页提示无法连接数据库，检查 Apache / MySQL 是否已启动，或按你的 XAMPP 设置修改 `config.php`（默认是 `localhost`、用户 `root`、密码为空、数据库 `joinly_simple`）。
@@ -102,7 +101,6 @@ joinly-simple/
 ├── js/dashboard.js           统计面板的 Chart.js 图表
 ├── img/                      标志
 ├── sql/schema.sql            建库、建表、演示数据
-├── sql/upgrade.sql           已有数据库的追加更新
 └── README.md
 ```
 
