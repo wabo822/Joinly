@@ -483,3 +483,52 @@ th {
 	padding: 0.25rem 0.7rem;
 	font-size: 0.85rem;
 }
+
+
+/* Tableau de bord admin : cartes et graphiques */
+
+
+.grille-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+	gap: 1rem;
+	margin: 1.25rem 0 2rem 0;
+}
+
+.carte-stat h2 {
+	margin: 0;
+	font-size: 0.95rem;
+	color: var(--texte-doux);
+}
+
+.carte-stat p {
+	margin: 0.25rem 0 0 0;
+	font-size: 1.8rem;
+	font-weight: 700;
+	color: var(--bleu);
+}
+
+/* Hauteur fixe pour Chart.js (maintainAspectRatio: false) */
+.grille-graphiques {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	gap: 1.25rem;
+	margin: 1.25rem 0 2rem 0;
+}
+
+.cadre-graphique {
+	background-color: var(--blanc);
+	border: 1px solid var(--bordure);
+	border-radius: var(--rayon);
+	padding: 1.25rem;
+	box-shadow: var(--ombre);
+}
+
+.cadre-graphique h2 {
+	margin-bottom: 0.75rem;
+}
+
+.boite-graphique {
+	position: relative;
+	height: 260px;
+}
