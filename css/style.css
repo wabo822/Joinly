@@ -437,14 +437,10 @@ th {
 /* Page d'accueil : 2 blocs */
 
 .bloc-intro {
-	display: grid;
-	grid-template-columns: 2fr 1fr;
-	gap: 1.25rem;
 	margin-bottom: 2rem;
 }
 
-.bloc-intro article,
-.bloc-intro aside {
+.bloc-intro article {
 	background-color: var(--blanc);
 	border: 1px solid var(--bordure);
 	border-radius: var(--rayon);
@@ -470,10 +466,6 @@ th {
 	}
 
 	.fiche dl {
-		grid-template-columns: 1fr;
-	}
-
-	.bloc-intro {
 		grid-template-columns: 1fr;
 	}
 
