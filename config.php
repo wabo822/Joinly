@@ -168,6 +168,7 @@ function ecrire_entete($titre_page) {
 		}
 		if (est_admin()) {
 			echo "<li><a href=\"admin.php\">Administration</a></li>\n";
+			echo "<li><a href=\"dashboard.php\">Tableau de bord</a></li>\n";
 		}
 		echo "<li>";
 		echo "<form action=\"deconnexion.php\" method=\"post\" class=\"form-deconnexion\">";

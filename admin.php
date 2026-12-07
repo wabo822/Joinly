@@ -10,6 +10,7 @@ if (!est_connecte()) {
 } else {
 	$utilisateur_id = $_SESSION["utilisateur_id"] + 0;
 	echo "<h1>Administration</h1>\n";
+	echo "<p class=\"actions-ligne\"><a class=\"bouton\" href=\"dashboard.php\">Tableau de bord</a></p>\n";
 
 	$res_stats = $conn->query("SELECT
 			(SELECT COUNT(*) FROM utilisateur) AS nb_utilisateurs,

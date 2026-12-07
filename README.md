@@ -39,7 +39,7 @@ Mot de passe pour tous : `demo123` (pour la démo uniquement, stocké en clair, 
 | `alice@demo.fr` | Participant (membre) | Inscrite à plusieurs activités |
 | `bob@demo.fr` | Organisateur | Activités à Paris et Marseille |
 | `asso@demo.fr` | Organisateur (association) | Activités à Lyon et Fontainebleau |
-| `admin@demo.fr` | Administrateur | Accès à la page d'administration |
+| `admin@demo.fr` | Administrateur | Accès à l'administration et au tableau de bord |
 
 ## Fonctionnalités
 
@@ -50,7 +50,7 @@ Mot de passe pour tous : `demo123` (pour la démo uniquement, stocké en clair, 
 - Modification du profil (nom, e-mail, type de profil, changement de mot de passe facultatif)
 - Inscription et désinscription à une activité (places calculées par sous-requête)
 - Espace organisateur : créer ou modifier une activité, voir les inscrits, supprimer ses activités
-- Administration : utilisateurs et droits, désactiver ou réactiver un compte, FAQ, CGU et mentions légales, messages de contact, liste des activités
+- Administration : utilisateurs et droits, désactiver ou réactiver un compte, FAQ, CGU et mentions légales, messages de contact, liste des activités, tableau de bord (statistiques et graphiques)
 - FAQ, contact, CGU, mentions légales (accessibles depuis le pied de page)
 
 ## Volontairement absent par rapport au JoinLy complet
@@ -66,7 +66,7 @@ Mot de passe pour tous : `demo123` (pour la démo uniquement, stocké en clair, 
 - Assistant de discussion DeepSeek, MCP
 - Envoi d'avatar, de couverture ou d'affiche
 - Politique d'annulation, notifications
-- Graphiques admin, export CSV, journal d'audit, connexion en tant qu'un autre utilisateur, historique des pages légales
+- Export CSV, journal d'audit, connexion en tant qu'un autre utilisateur, historique des pages légales
 - E-mail de réinitialisation du mot de passe, limitation de débit
 - Tri par popularité, prix ou note
 
@@ -90,6 +90,7 @@ joinly-simple/
 ├── traitement_creer_activite.php
 ├── traitement_supprimer_activite.php
 ├── admin.php                 Administration
+├── dashboard.php             Tableau de bord admin (statistiques et graphiques)
 ├── traitement_admin.php
 ├── faq.php
 ├── contact.php
@@ -98,13 +99,14 @@ joinly-simple/
 ├── mentions.php
 ├── config.php                Connexion à la base et fonctions communes
 ├── css/style.css             Feuille de style externe
+├── js/dashboard.js           Graphiques Chart.js du tableau de bord
 ├── img/                      Logo
 ├── sql/schema.sql            Création de la base, des tables et des données de démo
 ├── sql/upgrade.sql           Mise à jour d'une base existante
 └── README.md
 ```
 
-Tous les formulaires utilisent `method="post"` (sauf la recherche, en GET). Les fichiers `traitement_*.php` vérifient les champs avec `isset`, le test de chaîne vide et `trim`, puis accèdent à la base avec `prepare` et `bind_param` de `mysqli` (les requêtes sans saisie utilisateur passent par `query`). L'affichage utilise `htmlspecialchars`. Pas de JavaScript.
+Tous les formulaires utilisent `method="post"` (sauf la recherche, en GET). Les fichiers `traitement_*.php` vérifient les champs avec `isset`, le test de chaîne vide et `trim`, puis accèdent à la base avec `prepare` et `bind_param` de `mysqli` (les requêtes sans saisie utilisateur passent par `query`). L'affichage utilise `htmlspecialchars`. Le JavaScript n'est utilisé que sur le tableau de bord admin (graphiques Chart.js) ; les autres pages n'en ont pas. Les cartes et les tableaux du tableau de bord restent lisibles si JavaScript est désactivé.
 
 ## Ce qui dépasse le programme du cours
 
@@ -118,5 +120,7 @@ Les points suivants n'ont **pas encore** été vus en PHP Partie 1 / Atelier, ma
    `password_hash` / `password_verify` ne sont pas encore vus, donc les mots de passe de démo sont stockés tels quels. À réserver à la démo, pas à un vrai service.
 4. **`get_result()` / `fetch_assoc()`**  
    L'Atelier ne montre que l'**insertion** préparée. Pour lister les activités ou les utilisateurs, on lit le résultat d'un `SELECT` avec `get_result` et `fetch_assoc` de mysqli (disponibles par défaut dans XAMPP). Les boucles utilisent `while`, pas `foreach`.
+5. **JavaScript, `json_encode` et Chart.js (tableau de bord uniquement)**  
+   Le cours se concentre sur HTML, CSS et PHP. Sur `dashboard.php` seulement, on charge Chart.js 4.4.1 depuis un CDN pour dessiner un diagramme en anneau (utilisateurs par rôle), un histogramme (inscriptions par mois) et un diagramme à barres horizontales (activités par ville). PHP prépare les tableaux, `json_encode` les convertit en données JavaScript, puis `js/dashboard.js` appelle `new Chart(...)`. Pas d'AJAX : les chiffres sont déjà dans la page. Sans JavaScript, les cartes et les tableaux restent lisibles.
 
 Le reste suit le programme : HTML sémantique, CSS externe (variables, Flex, Grid, `@media`, `transition`, `:focus-visible`), PHP procédural, requêtes préparées mysqli, clés étrangères InnoDB, JOIN, sous-requêtes, `GROUP BY`, `LIMIT 3` sur l'accueil.

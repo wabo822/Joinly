@@ -39,7 +39,7 @@
 | `alice@demo.fr` | 参与者（membre） | 已报名几场活动 |
 | `bob@demo.fr` | 组织者 | 发布了巴黎、马赛的活动 |
 | `asso@demo.fr` | 组织者（协会） | 发布了里昂、枫丹白露的活动 |
-| `admin@demo.fr` | 管理员 | 可进入管理页 |
+| `admin@demo.fr` | 管理员 | 可进入管理页和统计面板 |
 
 ## 这个版本做了什么
 
@@ -50,7 +50,7 @@
 - 编辑个人资料（姓名、邮箱、资料类型、可选改密码）
 - 报名与取消报名（名额用子查询计算）
 - 组织者发布或修改活动、查看已报名名单、删除自己的活动
-- 管理页：用户与权限、停用或重新启用账户、FAQ、CGU 与法律声明、联系消息、活动列表
+- 管理页：用户与权限、停用或重新启用账户、FAQ、CGU 与法律声明、联系消息、活动列表、统计面板（数字与图表）
 - FAQ、联系、CGU、法律声明（页脚可进入）
 
 ## 对照线上 JoinLy，这里故意没有的功能
@@ -66,7 +66,7 @@
 - DeepSeek 聊天助手、MCP
 - 头像 / 封面 / 海报上传
 - 取消政策、站内通知
-- 管理员图表、CSV 导出、审计日志、以他人身份查看、法律页历史版本
+- CSV 导出、审计日志、以他人身份查看、法律页历史版本
 - 密码重置邮件、速率限制
 - 按热度、价格、评分排序
 
@@ -90,6 +90,7 @@ joinly-simple/
 ├── traitement_creer_activite.php
 ├── traitement_supprimer_activite.php
 ├── admin.php                 管理
+├── dashboard.php             管理统计面板（数字与图表）
 ├── traitement_admin.php
 ├── faq.php
 ├── contact.php
@@ -98,13 +99,14 @@ joinly-simple/
 ├── mentions.php
 ├── config.php                数据库连接与共用函数
 ├── css/style.css             外部样式表
+├── js/dashboard.js           统计面板的 Chart.js 图表
 ├── img/                      标志
 ├── sql/schema.sql            建库、建表、演示数据
 ├── sql/upgrade.sql           已有数据库的追加更新
 └── README.md
 ```
 
-表单都是 `method="post"`（搜索除外，用 GET），在对应的 `traitement_*.php` 里用 `isset`、非空和 `trim` 校验，再用 `mysqli` 的 `prepare` 和 `bind_param` 访问数据库（没有用户输入的查询直接用 `query`）。页面输出用 `htmlspecialchars`。没有 JavaScript。
+表单都是 `method="post"`（搜索除外，用 GET），在对应的 `traitement_*.php` 里用 `isset`、非空和 `trim` 校验，再用 `mysqli` 的 `prepare` 和 `bind_param` 访问数据库（没有用户输入的查询直接用 `query`）。页面输出用 `htmlspecialchars`。JavaScript 只用于管理统计面板（Chart.js 图表），其它页面没有 JS。即使禁用 JavaScript，面板上的数字卡片和表格仍然可以看。
 
 ## 清单外、但这里不得不用的写法
 
@@ -118,5 +120,7 @@ joinly-simple/
    `password_hash` / `password_verify` 课上还没讲，所以演示账号的密码按原样存进数据库，只适合作业演示，不宜当作真实服务使用。
 4. **`get_result()` / `fetch_assoc()`**  
    Atelier 只示范了预处理 **插入**。要列出活动或用户，读取 `SELECT` 的结果时用了 mysqli 的 `get_result` 和 `fetch_assoc`（XAMPP 默认可用）。循环用 `while`，不用 `foreach`。
+5. **JavaScript、`json_encode` 和 Chart.js（仅统计面板）**  
+   课程以 HTML、CSS 和 PHP 为主。只在 `dashboard.php` 里从 CDN 加载 Chart.js 4.4.1，用来画环形图（按角色的用户）、柱状图（按月报名）和横向条形图（按城市的活动）。PHP 先准备好数组，`json_encode` 转成 JavaScript 能读的数据，再由 `js/dashboard.js` 调用 `new Chart(...)`。没有用 AJAX，数字已经写在页面里。关闭 JavaScript 时，卡片和表格仍然可以看。
 
 其它都尽量留在清单里：语义 HTML、外部 CSS（变量、Flex、Grid、`@media`、`transition`、`:focus-visible`）、过程式 PHP、mysqli 预处理、InnoDB 外键、JOIN、子查询、`GROUP BY`、首页的 `LIMIT 3`。
