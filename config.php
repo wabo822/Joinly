@@ -197,7 +197,7 @@ function ecrire_pied() {
 	echo "<li><a href=\"mentions.php\">Mentions légales</a></li>\n";
 	echo "</ul>\n";
 	echo "</nav>\n";
-	echo "<p>JoinLy — version simplifiée pour le cours APP Info (ISEP). Site de démonstration, sans paiement en ligne.</p>\n";
+	
 	echo "</footer>\n";
 	echo "</body>\n";
 	echo "</html>\n";
