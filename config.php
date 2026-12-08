@@ -13,7 +13,7 @@ if ($conn->connect_error) {
 
 $conn->set_charset("utf8mb4");
 
-// Hors programme (PHP Partie 2 pas encore enseigné) :
+
 // session_start et $_SESSION servent à garder l'utilisateur connecté.
 session_start();
 
