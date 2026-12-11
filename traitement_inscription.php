@@ -11,7 +11,6 @@ if (isset($_POST["nom"]) && $_POST["nom"] != ""
 
 	$nom = trim($_POST["nom"]);
 	$email = trim($_POST["email"]);
-	$mot_de_passe = trim($_POST["mot_de_passe"]);
 	$type_profil = trim($_POST["type_profil"]);
 	$role = trim($_POST["role"]);
 
@@ -34,11 +33,13 @@ if (isset($_POST["nom"]) && $_POST["nom"] != ""
 		if ($existe) {
 			ecrire_message("erreur", "Un compte existe déjà avec cette adresse e-mail.", "inscription.php", "Retour au formulaire");
 		} else {
+			$mot_de_passe_hash = password_hash($mot_de_passe, PASSWORD_DEFAULT);
+
 			$sql = "INSERT INTO utilisateur (nom, email, mot_de_passe, role, type_profil, date_inscription)
 				VALUES (?, ?, ?, ?, ?, NOW())";
 			$stmt = $conn->prepare($sql);
 			if ($stmt) {
-				$stmt->bind_param("sssss", $nom, $email, $mot_de_passe, $role, $type_profil);
+				$stmt->bind_param("sssss", $nom, $email, $mot_de_passe_hash, $role, $type_profil);
 				if ($stmt->execute()) {
 					ecrire_message("ok", "Votre compte a bien été créé. Vous pouvez maintenant vous connecter.", "connexion.php", "Se connecter");
 				} else {
