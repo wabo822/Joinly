@@ -62,6 +62,7 @@ if (est_connecte()) {
 $est_orga = peut_gerer_activite($activite);
 ?>
 <article class="fiche">
+	<?php ecrire_photo_activite($activite); ?>
 	<p><span class="badge"><?php echo echapper($activite["categorie_nom"]); ?></span></p>
 	<h1><?php echo echapper($activite["titre"]); ?></h1>
 	<p><?php echo echapper($activite["description"]); ?></p>

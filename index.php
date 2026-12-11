@@ -27,7 +27,7 @@ ecrire_entete("Accueil");
 <section>
 	<h2>Prochaines activités</h2>
 <?php
-$sql = "SELECT a.id, a.titre, a.ville, a.date_debut, a.nb_places,
+	$sql = "SELECT a.id, a.titre, a.description, a.ville, a.date_debut, a.nb_places,
 		DATE_FORMAT(a.heure_debut, '%H:%i') AS heure_debut,
 		c.nom AS categorie_nom,
 		u.nom AS organisateur_nom,

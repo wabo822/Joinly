@@ -248,6 +248,18 @@ h2 {
 	color: var(--texte-doux);
 }
 
+.photo-activite {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	border-radius: 8px;
+}
+
+.fiche .photo-activite {
+	max-height: 22rem;
+}
+
 .badge {
 	display: inline-block;
 	align-self: flex-start;
