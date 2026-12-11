@@ -149,7 +149,8 @@ function ecrire_entete($titre_page) {
 	echo "<meta charset=\"UTF-8\">\n";
 	echo "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n";
 	echo "<title>" . echapper($titre_page) . " — JoinLy</title>\n";
-	echo "<link rel=\"stylesheet\" href=\"css/style.css\">\n";
+	$version_css = substr(hash_file("sha256", __DIR__ . "/css/style.css"), 0, 12);
+	echo "<link rel=\"stylesheet\" href=\"css/style.css?v=" . $version_css . "\">\n";
 	echo "<link rel=\"icon\" type=\"image/svg+xml\" href=\"img/favicon.svg\">\n";
 	echo "</head>\n";
 	echo "<body>\n";
