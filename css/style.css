@@ -92,7 +92,7 @@ button:focus-visible {
 	font-weight: 600;
 }
 
-.lien-inscription {
+.entete nav .lien-inscription {
 	display: inline-block;
 	background-color: var(--bleu);
 	color: var(--blanc);
@@ -100,8 +100,8 @@ button:focus-visible {
 	border-radius: 999px;
 }
 
-.lien-inscription:hover,
-.lien-inscription:focus-visible {
+.entete nav .lien-inscription:hover,
+.entete nav .lien-inscription:focus-visible {
 	background-color: var(--bleu-marine);
 	color: var(--blanc);
 	text-decoration: none;
@@ -137,28 +137,68 @@ button:focus-visible {
 }
 
 .bandeau {
-	background: linear-gradient(160deg, var(--bleu) 0%, var(--bleu-marine) 100%);
-	color: var(--blanc);
-	padding: 2.5rem 1.75rem;
-	border-radius: var(--rayon);
-	box-shadow: var(--ombre);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	background-color: #f0effb;
+	border: 1px solid #e0ddf3;
+	border-radius: 24px;
 	margin-bottom: 2rem;
 }
 
+.bandeau-texte {
+	align-self: center;
+	padding: clamp(1.5rem, 4vw, 3.25rem);
+}
+
 .bandeau h1 {
-	margin: 0 0 0.75rem 0;
-	font-size: 2rem;
+	max-width: 13ch;
+	margin: 0 0 1rem;
+	font-size: clamp(2.125rem, 5vw, 3.75rem);
+	line-height: 1.03;
+	letter-spacing: -0.045em;
+	text-wrap: balance;
 }
 
 .bandeau p {
-	margin: 0 0 1.25rem 0;
-	max-width: 40rem;
+	max-width: 32ch;
+	margin: 0 0 1.5rem;
+	color: var(--texte-doux);
+	font-size: 1.125rem;
 }
 
 .bandeau .actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.75rem;
+}
+
+.bandeau .bouton-secondaire {
+	background-color: transparent;
+	border-color: #b7c1d9;
+	color: var(--bleu-marine);
+}
+
+.bandeau .bouton-secondaire:hover,
+.bandeau .bouton-secondaire:focus-visible {
+	background-color: var(--blanc);
+	border-color: var(--bleu);
+}
+
+.bandeau-image {
+	position: relative;
+	min-height: 19rem;
+	margin: 0.625rem 0.625rem 0.625rem 0;
+	overflow: hidden;
+	border-radius: 16px;
+}
+
+.bandeau-image img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
 }
 
 h1,
@@ -462,6 +502,18 @@ th {
 
 /* Responsive */
 
+@media (max-width: 760px) {
+	.bandeau {
+		grid-template-columns: 1fr;
+	}
+
+	.bandeau-image {
+		min-height: 0;
+		aspect-ratio: 16 / 9;
+		margin: 0 0.625rem 0.625rem;
+	}
+}
+
 @media (max-width: 700px) {
 	.entete-contenu {
 		flex-direction: column;
@@ -469,12 +521,7 @@ th {
 	}
 
 	.entete nav ul {
-		flex-direction: column;
-		align-items: flex-start;
-	}
-
-	.bandeau h1 {
-		font-size: 1.6rem;
+		gap: 0.35rem 0.85rem;
 	}
 
 	.fiche dl {
@@ -483,6 +530,12 @@ th {
 
 	table {
 		font-size: 0.9rem;
+	}
+}
+
+@media (max-width: 420px) {
+	.bandeau .actions {
+		display: grid;
 	}
 }
 

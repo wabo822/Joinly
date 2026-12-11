@@ -4,11 +4,20 @@ require "config.php";
 ecrire_entete("Accueil");
 ?>
 <section class="bandeau">
-	<h1>Trouver et organiser des activités, simplement</h1>
-	<p>JoinLy rassemble les organisateurs et les participants au même endroit. Parcourez les sorties près de chez vous, réservez une place, ou proposez la vôtre.</p>
-	<div class="actions">
-		<a class="bouton" href="activites.php">Voir les activités</a>
-		<a class="bouton bouton-secondaire" href="inscription.php">Créer un compte</a>
+	<div class="bandeau-texte">
+		<h1>Des activités à partager.</h1>
+		<p>Trouvez une sortie près de chez vous, réservez votre place ou proposez une activité à votre tour.</p>
+		<div class="actions">
+			<a class="bouton" href="activites.php">Voir les activités</a>
+			<?php if (!est_connecte()) { ?>
+				<a class="bouton bouton-secondaire" href="inscription.php">Créer un compte</a>
+			<?php } else if (est_organisateur()) { ?>
+				<a class="bouton bouton-secondaire" href="creer_activite.php">Proposer une activité</a>
+			<?php } ?>
+		</div>
+	</div>
+	<div class="bandeau-image">
+		<img src="img/accueil.webp" width="1200" height="675" alt="" fetchpriority="high">
 	</div>
 </section>
 

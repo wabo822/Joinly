@@ -15,3 +15,4 @@ Photos Unsplash reprises de la [bibliothèque JoinLy](https://github.com/wabo822
 - `sport.webp` — [Zhivko Minkov](https://unsplash.com/photos/man-running-on-a-red-track-with-white-lines-2nUwx5QSJ84?utm_source=joinly_isep&utm_medium=referral)
 - `tech.webp` — [James McKinven](https://unsplash.com/photos/macbook-pro-tpuAo8gVs58?utm_source=joinly_isep&utm_medium=referral)
 - `yoga.webp` — [Benjamin Child](https://unsplash.com/photos/woman-in-black-tank-top-and-black-pants-sitting-on-green-grass-field-during-daytime-rOn57CBgyMo?utm_source=joinly_isep&utm_medium=referral)
+- `../accueil.webp` — [Brooke Cagle](https://unsplash.com/photos/a-group-of-friends-at-a-coffee-shop--uHVRvDr7pg?utm_source=joinly_isep&utm_medium=referral)
