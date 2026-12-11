@@ -5,6 +5,12 @@ $username = "root";
 $password = "";
 $dbname = "joinly_simple";
 
+// Nginx indique le fichier de connexion utilisé sur le serveur.
+$database_config = getenv("JOINLY_DATABASE_CONFIG");
+if ($database_config !== false && $database_config !== "") {
+	require $database_config;
+}
+
 $conn = new mysqli($servername, $username, $password, $dbname);
 
 if ($conn->connect_error) {
