@@ -296,6 +296,13 @@ h2 {
 	gap: 0.5rem;
 }
 
+.carte-texte {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
 .carte h2,
 .carte h3 {
 	margin: 0;
@@ -338,6 +345,155 @@ h2 {
 .carte .actions {
 	margin-top: auto;
 	padding-top: 0.75rem;
+}
+
+/* Activités mises en avant sur l’accueil */
+
+.carrousel-activites {
+	--couleur-carrousel: #087682;
+	margin-bottom: 2rem;
+}
+
+.carrousel-entete {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	margin-bottom: 0.875rem;
+}
+
+.carrousel-entete h2 {
+	margin: 0;
+}
+
+.carrousel-entete a {
+	font-weight: 600;
+}
+
+.piste-activites {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.carrousel-actif .piste-activites {
+	position: relative;
+	grid-auto-flow: column;
+	grid-auto-columns: 100%;
+	overflow-x: auto;
+	scroll-behavior: smooth;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+}
+
+.piste-activites:focus-visible {
+	outline: 3px solid var(--couleur-carrousel);
+	outline-offset: 3px;
+}
+
+.piste-activites .carte {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+	align-items: center;
+	gap: clamp(0.75rem, 3vw, 2.5rem);
+	padding: 0.75rem;
+	box-shadow: none;
+	scroll-snap-align: start;
+	scroll-snap-stop: always;
+}
+
+.piste-activites .photo-activite {
+	aspect-ratio: 16 / 10;
+}
+
+.piste-activites .carte-texte {
+	padding: 0.5rem clamp(0.5rem, 2vw, 1.5rem) 0.5rem 0;
+	overflow-wrap: anywhere;
+}
+
+.piste-activites h3 {
+	font-size: clamp(1.45rem, 3vw, 2rem);
+	line-height: 1.15;
+}
+
+.carrousel-commandes:not([hidden]),
+.carrousel-indicateurs {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.carrousel-commandes {
+	margin-top: 0.75rem;
+	gap: 0.75rem;
+}
+
+.carrousel-commandes button {
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	background-color: transparent;
+	color: var(--bleu-marine);
+	cursor: pointer;
+}
+
+.carrousel-fleche {
+	border: 1px solid var(--bordure);
+	border-radius: 50%;
+	font-size: 1.25rem;
+}
+
+.carrousel-fleche:hover:not([aria-disabled="true"]) {
+	border-color: var(--couleur-carrousel);
+	color: var(--couleur-carrousel);
+}
+
+.carrousel-fleche[aria-disabled="true"] {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.carrousel-indicateurs button {
+	border: 0;
+	border-radius: 999px;
+}
+
+.carrousel-indicateurs button::before {
+	content: "";
+	display: block;
+	width: 0.5rem;
+	height: 0.5rem;
+	margin: auto;
+	border-radius: 999px;
+	background-color: #667991;
+	transition: width 180ms ease, background-color 180ms ease;
+}
+
+.carrousel-indicateurs button[aria-current="true"]::before {
+	width: 1.5rem;
+	background-color: var(--couleur-carrousel);
+}
+
+@media (max-width: 700px) {
+	.piste-activites .carte {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto 1fr;
+		align-items: stretch;
+	}
+
+	.piste-activites .carte-texte {
+		padding: 0 0.25rem 0.25rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.carrousel-actif .piste-activites {
+		scroll-behavior: auto;
+	}
+
+	.carrousel-indicateurs button::before {
+		transition: none;
+	}
 }
 
 /* Formulaires */

@@ -107,12 +107,14 @@ require_once __DIR__ . "/photos_activites.php";
 function ecrire_carte_activite($ligne, $balise_titre) {
 	echo "<article class=\"carte\">\n";
 	ecrire_photo_activite($ligne);
+	echo "<div class=\"carte-texte\">\n";
 	echo "<span class=\"badge\">" . echapper($ligne["categorie_nom"]) . "</span>\n";
 	echo "<" . $balise_titre . ">" . echapper($ligne["titre"]) . "</" . $balise_titre . ">\n";
 	echo "<p>" . echapper($ligne["ville"]) . " — " . echapper($ligne["date_debut"]) . " à " . echapper($ligne["heure_debut"]) . "</p>\n";
 	echo "<p>Organisé par " . echapper($ligne["organisateur_nom"]) . "</p>\n";
 	echo "<p class=\"places\">Places restantes : " . echapper($ligne["places_restantes"]) . " / " . echapper($ligne["nb_places"]) . "</p>\n";
 	echo "<p class=\"actions\"><a class=\"bouton\" href=\"activite.php?id=" . echapper($ligne["id"]) . "\">Voir la fiche</a></p>\n";
+	echo "</div>\n";
 	echo "</article>\n";
 }
 
