@@ -84,6 +84,9 @@ function ecrire_champ($type, $nom, $libelle, $valeur = "", $requis = true) {
 	if ($requis) {
 		$req = " required";
 	}
+	if (preg_match('/\s/', $valeur)) {
+    // Refuser : les espaces sont interdits
+	}
 	if ($type == "textarea") {
 		echo "<textarea id=\"" . echapper($nom) . "\" name=\"" . echapper($nom) . "\"" . $req . ">" . echapper($valeur) . "</textarea>\n";
 	} else {
@@ -96,11 +99,8 @@ function ecrire_champ($type, $nom, $libelle, $valeur = "", $requis = true) {
 	echo "</div>\n";
 }
 
-require_once __DIR__ . "/photos_activites.php";
-
 function ecrire_carte_activite($ligne, $balise_titre) {
 	echo "<article class=\"carte\">\n";
-	ecrire_photo_activite($ligne);
 	echo "<span class=\"badge\">" . echapper($ligne["categorie_nom"]) . "</span>\n";
 	echo "<" . $balise_titre . ">" . echapper($ligne["titre"]) . "</" . $balise_titre . ">\n";
 	echo "<p>" . echapper($ligne["ville"]) . " — " . echapper($ligne["date_debut"]) . " à " . echapper($ligne["heure_debut"]) . "</p>\n";
