@@ -97,13 +97,12 @@ INSERT INTO categorie (nom) VALUES
 	('Plein air'),
 	('Atelier');
 
--- Mot de passe en clair : uniquement pour cette démo (cours APP Info).
--- password_hash n'a pas encore été enseigné en cours.
+-- Comptes de démonstration : mot de passe commun haché avec un sel par compte.
 INSERT INTO utilisateur (nom, email, mot_de_passe, role, type_profil, statut, date_inscription) VALUES
-	('Alice Martin', 'alice@demo.fr', 'demo123', 'membre', 'particulier', 'actif', '2026-11-01 10:00:00'),
-	('Bob Dupont', 'bob@demo.fr', 'demo123', 'organisateur', 'particulier', 'actif', '2026-11-02 11:00:00'),
-	('Association Sportive de Lyon', 'asso@demo.fr', 'demo123', 'organisateur', 'association', 'actif', '2026-11-03 09:30:00'),
-	('Administrateur', 'admin@demo.fr', 'demo123', 'admin', 'particulier', 'actif', '2026-11-01 08:00:00');
+	('Alice Martin', 'alice@demo.fr', '$2y$10$040XYjCFhuqVlUjQ5ejky.USIJ4w48ll7WAgEI2Hlwr33P.PrFWEC', 'membre', 'particulier', 'actif', '2026-11-01 10:00:00'),
+	('Bob Dupont', 'bob@demo.fr', '$2y$10$UKFYPxZHu6iE8.GztUfpGeBCjKcBIs7h.vlPF7yDPsi/nwWlgMPoO', 'organisateur', 'particulier', 'actif', '2026-11-02 11:00:00'),
+	('Association Sportive de Lyon', 'asso@demo.fr', '$2y$10$eq/ZEWijaDLzFJXlu.VPdezQhYISJZ9jP9GA/fc3mrfuv1O2TpPmO', 'organisateur', 'association', 'actif', '2026-11-03 09:30:00'),
+	('Administrateur', 'admin@demo.fr', '$2y$10$rByaB71XmrhGy2gddoz3zeXB8uTuKudr2pk5MQyLrbugyVtSi24rO', 'admin', 'particulier', 'actif', '2026-11-01 08:00:00');
 
 INSERT INTO activite (titre, description, lieu, ville, date_debut, heure_debut, nb_places, categorie_id, organisateur_id, date_creation) VALUES
 	('Yoga au parc', 'Séance de yoga en plein air, tous niveaux. Apportez votre tapis.', 'Parc des Buttes-Chaumont', 'Paris', '2026-12-06', '10:00:00', 15, 1, 2, '2026-11-10 14:00:00'),

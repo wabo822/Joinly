@@ -31,7 +31,7 @@ Si la page indique que la connexion à la base a échoué, vérifier qu'Apache e
 
 ## Comptes de démonstration
 
-Mot de passe pour tous : `demo123` (pour la démo uniquement, stocké en clair, voir plus bas).
+Mot de passe pour tous : `demo123` (pour la démo uniquement).
 
 | E-mail | Rôle | Remarque |
 |---|---|---|
@@ -114,8 +114,8 @@ Les points suivants n'ont **pas encore** été vus en PHP Partie 1 / Atelier, ma
    `include` / `require` ne sont pas vus en Partie 1. Pour ne pas recopier la connexion à la base dans chaque fichier, chaque page inclut `config.php` avec cette ligne.
 2. **`session_start()` et `$_SESSION`**  
    Les cookies et sessions sont au programme de PHP Partie 2 (le 4 décembre 2026). On garde la version la plus simple : après la connexion, l'identifiant, le nom et le rôle sont mis dans `$_SESSION`, et la déconnexion fait `unset` puis `session_destroy()`. Pas de redirection avec `header("Location: ...")` : la page de traitement affiche le résultat avec un lien de retour, comme dans l'Atelier.
-3. **Mots de passe en clair**  
-   `password_hash` / `password_verify` ne sont pas encore vus, donc les mots de passe de démo sont stockés tels quels. À réserver à la démo, pas à un vrai service.
+3. **Hachage des mots de passe**
+   L’inscription et la modification du mot de passe utilisent `password_hash`. La connexion vérifie le hachage avec `password_verify`. Pour un ancien compte dont le mot de passe est encore en clair, la première connexion réussie remplace la valeur en base par son hachage.
 4. **`get_result()` / `fetch_assoc()`**  
    L'Atelier ne montre que l'**insertion** préparée. Pour lister les activités ou les utilisateurs, on lit le résultat d'un `SELECT` avec `get_result` et `fetch_assoc` de mysqli (disponibles par défaut dans XAMPP). Les boucles utilisent `while`, pas `foreach`.
 5. **JavaScript, `json_encode` et Chart.js (tableau de bord uniquement)**  
