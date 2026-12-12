@@ -21,22 +21,8 @@ ecrire_entete("Accueil");
 	</div>
 </section>
 
-<section class="bloc-intro">
-	<article>
-		<h2>Comment ça marche ?</h2>
-		<ol>
-			<li>Créez un compte (particulier, association ou entreprise).</li>
-			<li>Recherchez une activité avec un mot-clé.</li>
-			<li>Inscrivez-vous tant qu'il reste des places.</li>
-			<li>Si vous êtes organisateur, publiez une activité et suivez la liste des inscrits.</li>
-		</ol>
-	</article>
-</section>
-
-<section>
-	<h2>Prochaines activités</h2>
 <?php
-	$sql = "SELECT a.id, a.titre, a.description, a.ville, a.date_debut, a.nb_places,
+$sql = "SELECT a.id, a.titre, a.description, a.ville, a.date_debut, a.nb_places,
 		DATE_FORMAT(a.heure_debut, '%H:%i') AS heure_debut,
 		c.nom AS categorie_nom,
 		u.nom AS organisateur_nom,
@@ -49,21 +35,48 @@ ecrire_entete("Accueil");
 	LIMIT 3";
 
 $resultat = $conn->query($sql);
-if ($resultat && $resultat->num_rows > 0) {
-	echo "<div class=\"grille-activites\">\n";
-	$ligne = $resultat->fetch_assoc();
-	while ($ligne) {
-		ecrire_carte_activite($ligne, "h3");
-		$ligne = $resultat->fetch_assoc();
-	}
-	echo "</div>\n";
-} else {
-	echo "<p>Aucune activité à venir pour le moment.</p>\n";
-}
-
+$activites = $resultat ? $resultat->fetch_all(MYSQLI_ASSOC) : [];
 $conn->close();
 ?>
-	<p class="actions-ligne"><a class="bouton bouton-secondaire" href="activites.php">Toutes les activités</a></p>
+<section class="carrousel-activites" aria-labelledby="titre-activites">
+	<div class="carrousel-entete">
+		<h2 id="titre-activites">Prochaines activités</h2>
+		<a href="activites.php">Toutes les activités <span aria-hidden="true">↗</span></a>
+	</div>
+	<?php if ($activites) { ?>
+		<div class="piste-activites" id="piste-activites" role="group" aria-label="Activités à parcourir">
+			<?php foreach ($activites as $activite) {
+				ecrire_carte_activite($activite, "h3");
+			} ?>
+		</div>
+		<?php if (count($activites) > 1) { ?>
+			<div class="carrousel-commandes" hidden>
+				<button class="carrousel-fleche" type="button" data-pas="-1" aria-controls="piste-activites" aria-label="Activité précédente">←</button>
+				<div class="carrousel-indicateurs" role="group" aria-label="Choisir une activité">
+					<?php foreach ($activites as $activite) { ?>
+						<button type="button" aria-controls="piste-activites" aria-label="<?php echo echapper($activite["titre"]); ?>"></button>
+					<?php } ?>
+				</div>
+				<button class="carrousel-fleche" type="button" data-pas="1" aria-controls="piste-activites" aria-label="Activité suivante">→</button>
+			</div>
+			<?php $version_carrousel = substr(hash_file("sha256", __DIR__ . "/js/carrousel-activites.js"), 0, 12); ?>
+			<script src="js/carrousel-activites.js?v=<?php echo $version_carrousel; ?>" defer></script>
+		<?php } ?>
+	<?php } else { ?>
+		<p>Aucune activité à venir pour le moment.</p>
+	<?php } ?>
+</section>
+
+<section class="bloc-intro">
+	<article>
+		<h2>Comment ça marche ?</h2>
+		<ol>
+			<li>Créez un compte (particulier, association ou entreprise).</li>
+			<li>Recherchez une activité avec un mot-clé.</li>
+			<li>Inscrivez-vous tant qu'il reste des places.</li>
+			<li>Si vous êtes organisateur, publiez une activité et suivez la liste des inscrits.</li>
+		</ol>
+	</article>
 </section>
 <?php
 ecrire_pied();
