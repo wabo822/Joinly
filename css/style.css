@@ -928,3 +928,16 @@ main:has(.ecran-interets) + .pied {
 	flex-wrap: wrap;
 	gap: 0.4rem;
 }
+
+.recommandations {
+	margin-bottom: 2rem;
+}
+
+.recommandations p {
+	margin: 0.35rem 0 0;
+	color: var(--texte-doux);
+}
+
+.recommandations .grille-activites {
+	margin-top: 0.9rem;
+}

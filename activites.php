@@ -1,5 +1,6 @@
 <?php
 require "config.php";
+require "recommandations.php";
 
 ecrire_entete("Activités");
 
@@ -21,6 +22,9 @@ ecrire_champ("text", "mot_cle", "Mot-clé", $mot_cle, false);
 	</fieldset>
 </form>
 <?php
+if ($mot_cle == "") {
+	ecrire_recommandations($conn, 3);
+}
 $recherche = "%" . $mot_cle . "%";
 
 $sql = "SELECT a.id, a.titre, a.description, a.ville, a.date_debut, a.nb_places,
