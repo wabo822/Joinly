@@ -90,6 +90,11 @@ function ecrire_champ($type, $nom, $libelle, $valeur = "", $requis = true) {
 	if ($requis) {
 		$req = " required";
 	}
+	if ($type == "password") {
+		if (preg_match('/\s/', $valeur) || strlen($valeur) < 8) {
+    		die("Mot de passe invalide (8 caractères minimum, sans espace).");
+		}
+	}
 	if ($type == "textarea") {
 		echo "<textarea id=\"" . echapper($nom) . "\" name=\"" . echapper($nom) . "\"" . $req . ">" . echapper($valeur) . "</textarea>\n";
 	} else {
