@@ -67,6 +67,26 @@ if (!est_connecte()) {
 	</form>
 </section>
 
+<h2>Mes centres d'intérêt</h2>
+<?php
+		$res_int = $conn->execute_query("SELECT c.nom FROM interet i
+			INNER JOIN categorie c ON c.id = i.categorie_id
+			WHERE i.utilisateur_id = ?
+			ORDER BY c.id", [$utilisateur_id]);
+		$nom_int = $res_int ? $res_int->fetch_assoc() : null;
+		if ($nom_int) {
+			echo "<p class=\"pastilles-compte\">\n";
+			while ($nom_int) {
+				echo "<span class=\"badge\">" . echapper($nom_int["nom"]) . "</span>\n";
+				$nom_int = $res_int->fetch_assoc();
+			}
+			echo "</p>\n";
+		} else {
+			echo "<p>Vous n'avez pas encore choisi de centre d'intérêt.</p>\n";
+		}
+		echo "<p><a class=\"bouton bouton-secondaire\" href=\"interets.php\">Modifier mes centres d'intérêt</a></p>\n";
+?>
+
 <h2>Mes inscriptions</h2>
 <?php
 		$sql_ins = "SELECT a.id, a.titre, a.ville, a.date_debut,

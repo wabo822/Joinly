@@ -24,7 +24,8 @@
 2. 打开 XAMPP，启动 **Apache** 和 **MySQL**。
 3. 打开 phpMyAdmin：[http://localhost/phpmyadmin](http://localhost/phpmyadmin)
 4. 点「导入」，选择本目录里的 `sql/schema.sql`，再执行。  
-   这个文件会建立数据库 `joinly_simple`、业务表和外键，并写入演示数据。
+   这个文件会建立数据库 `joinly_simple`、业务表和外键，并写入演示数据。  
+   如果库已经存在，再执行 `sql/migrations/002_centres_interet.sql`。已有账号不会重新看到这一步。
 5. 在浏览器打开：[http://localhost/joinly-simple/](http://localhost/joinly-simple/)
 
 如果网页提示无法连接数据库，检查 Apache / MySQL 是否已启动，或按你的 XAMPP 设置修改 `config.php`（默认是 `localhost`、用户 `root`、密码为空、数据库 `joinly_simple`）。
@@ -47,6 +48,7 @@
 - 活动详情：地点、时间、剩余名额
 - 注册 / 登录 / 退出
 - 编辑个人资料（姓名、邮箱、资料类型、可选改密码）
+- 首次登录选择兴趣（活动分类），之后可在「我的账户」里修改
 - 报名与取消报名（名额用子查询计算）
 - 组织者发布或修改活动、查看已报名名单、删除自己的活动
 - 管理页：用户与权限、停用或重新启用账户、FAQ、CGU 与法律声明、联系消息、活动列表、统计面板（数字与图表）
@@ -57,7 +59,7 @@
 - Stripe 支付、退款、席位预留
 - 邮件（确认码、提醒、带二维码的门票邮件）
 - Google 登录
-- 推荐、排行榜、兴趣标签
+- 自动推荐、排行榜
 - 收藏活动、关注组织者
 - 评价与评论
 - 地图（Leaflet / GPS 坐标）
@@ -104,7 +106,7 @@ joinly-simple/
 └── README.md
 ```
 
-表单都是 `method="post"`（搜索除外，用 GET），在对应的 `traitement_*.php` 里用 `isset`、非空和 `trim` 校验，再用 `mysqli` 的 `prepare` 和 `bind_param` 访问数据库（没有用户输入的查询直接用 `query`）。页面输出用 `htmlspecialchars`。JavaScript 只用于管理统计面板（Chart.js 图表），其它页面没有 JS。即使禁用 JavaScript，面板上的数字卡片和表格仍然可以看。
+表单都是 `method="post"`（搜索除外，用 GET），在对应的 `traitement_*.php` 里用 `isset`、非空和 `trim` 校验，再用 `mysqli` 的 `prepare` 和 `bind_param` 访问数据库（没有用户输入的查询直接用 `query`）。页面输出用 `htmlspecialchars`。管理统计面板的 JavaScript 用来画 Chart.js 图表。兴趣页有一小段脚本：没选标签时「下一步」保持不可用；关掉 JavaScript 后表单仍以 POST 提交，服务器会拒绝空选择。即使禁用 JavaScript，面板上的数字卡片和表格仍然可以看。
 
 ## 清单外、但这里不得不用的写法
 

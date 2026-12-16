@@ -10,7 +10,7 @@ if (isset($_POST["email"]) && $_POST["email"] != "" && $mot_de_passe !== "") {
 
 	$email = trim($_POST["email"]);
 
-	$sql = "SELECT id, nom, mot_de_passe, role, statut, email, email_verifie_le FROM utilisateur WHERE email = ?";
+	$sql = "SELECT id, nom, mot_de_passe, role, statut, email, email_verifie_le, interets_choisis_le FROM utilisateur WHERE email = ?";
 	$stmt = $conn->prepare($sql);
 	$ligne = null;
 	if ($stmt) {
@@ -49,7 +49,15 @@ if (isset($_POST["email"]) && $_POST["email"] != "" && $mot_de_passe !== "") {
 		$_SESSION["utilisateur_id"] = $ligne["id"];
 		$_SESSION["nom"] = $ligne["nom"];
 		$_SESSION["role"] = $ligne["role"];
-		ecrire_message("ok", "Connexion réussie. Bienvenue, " . $ligne["nom"] . ".", "activites.php", "Voir les activités");
+		$suite = "activites.php";
+		$libelle_suite = "Voir les activités";
+		$message = "Connexion réussie. Bienvenue, " . $ligne["nom"] . ".";
+		if ($ligne["interets_choisis_le"] === null) {
+			$suite = "interets.php";
+			$libelle_suite = "Choisir mes centres d'intérêt";
+			$message = $message . " Indiquez vos centres d'intérêt pour des activités plus adaptées.";
+		}
+		ecrire_message("ok", $message, $suite, $libelle_suite);
 	} else if ($mot_de_passe_valide) {
 		ecrire_message("erreur", "Ce compte est suspendu. Contactez l'administrateur.", "connexion.php", "Retour à la connexion");
 	} else {

@@ -24,7 +24,8 @@ Non réalisé (priorité moyenne ou faible) : mot de passe oublié par e-mail, m
 2. Ouvrir XAMPP et démarrer **Apache** et **MySQL**.
 3. Ouvrir phpMyAdmin : [http://localhost/phpmyadmin](http://localhost/phpmyadmin)
 4. Cliquer sur « Importer », choisir `sql/schema.sql` dans ce dossier, puis exécuter.  
-   Ce fichier crée la base `joinly_simple`, les tables, les clés étrangères et les données de démonstration.
+   Ce fichier crée la base `joinly_simple`, les tables, les clés étrangères et les données de démonstration.  
+   Si la base existe déjà, exécuter aussi `sql/migrations/002_centres_interet.sql`. Les comptes déjà créés ne revoient pas l'étape.
 5. Ouvrir dans le navigateur : [http://localhost/joinly-simple/](http://localhost/joinly-simple/)
 
 Si la page indique que la connexion à la base a échoué, vérifier qu'Apache et MySQL sont démarrés, ou adapter `config.php` à votre XAMPP (par défaut : `localhost`, utilisateur `root`, mot de passe vide, base `joinly_simple`).
@@ -47,6 +48,7 @@ Mot de passe pour tous : `demo123` (pour la démo uniquement).
 - Détail d'une activité : lieu, date, places restantes
 - Inscription, connexion, déconnexion
 - Modification du profil (nom, e-mail, type de profil, changement de mot de passe facultatif)
+- Choix des centres d'intérêt à la première connexion (catégories d'activités), modifiable depuis Mon compte
 - Inscription et désinscription à une activité (places calculées par sous-requête)
 - Espace organisateur : créer ou modifier une activité, voir les inscrits, supprimer ses activités
 - Administration : utilisateurs et droits, désactiver ou réactiver un compte, FAQ, CGU et mentions légales, messages de contact, liste des activités, tableau de bord (statistiques et graphiques)
@@ -57,7 +59,7 @@ Mot de passe pour tous : `demo123` (pour la démo uniquement).
 - Paiement Stripe, remboursements, réservation de places
 - E-mails (codes de confirmation, rappels, billets avec QR code)
 - Connexion Google
-- Recommandations, classements, centres d'intérêt
+- Recommandations automatiques, classements
 - Favoris, abonnement aux organisateurs
 - Avis et commentaires
 - Carte (Leaflet / coordonnées GPS)
@@ -104,7 +106,7 @@ joinly-simple/
 └── README.md
 ```
 
-Tous les formulaires utilisent `method="post"` (sauf la recherche, en GET). Les fichiers `traitement_*.php` vérifient les champs avec `isset`, le test de chaîne vide et `trim`, puis accèdent à la base avec `prepare` et `bind_param` de `mysqli` (les requêtes sans saisie utilisateur passent par `query`). L'affichage utilise `htmlspecialchars`. Le JavaScript n'est utilisé que sur le tableau de bord admin (graphiques Chart.js) ; les autres pages n'en ont pas. Les cartes et les tableaux du tableau de bord restent lisibles si JavaScript est désactivé.
+Tous les formulaires utilisent `method="post"` (sauf la recherche, en GET). Les fichiers `traitement_*.php` vérifient les champs avec `isset`, le test de chaîne vide et `trim`, puis accèdent à la base avec `prepare` et `bind_param` de `mysqli` (les requêtes sans saisie utilisateur passent par `query`). L'affichage utilise `htmlspecialchars`. Le JavaScript du tableau de bord admin dessine les graphiques Chart.js. La page des centres d'intérêt utilise un court script pour garder « Suivant » inactif tant qu'aucun choix n'est coché ; sans JavaScript, le formulaire part quand même en POST et le serveur refuse une sélection vide. Les cartes et les tableaux du tableau de bord restent lisibles si JavaScript est désactivé.
 
 ## Ce qui dépasse le programme du cours
 

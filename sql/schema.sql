@@ -17,6 +17,7 @@ CREATE TABLE utilisateur (
 	statut VARCHAR(20) NOT NULL,
 	date_inscription DATETIME NOT NULL,
 	email_verifie_le DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+	interets_choisis_le DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
 	CONSTRAINT uq_utilisateur_email UNIQUE (email),
 	CONSTRAINT ck_utilisateur_role CHECK (role IN ('membre', 'organisateur', 'admin')),
 	CONSTRAINT ck_utilisateur_type CHECK (type_profil IN ('particulier', 'association', 'entreprise')),
@@ -44,6 +45,22 @@ CREATE TABLE categorie (
 	id INT AUTO_INCREMENT PRIMARY KEY,
 	nom VARCHAR(50) NOT NULL,
 	CONSTRAINT uq_categorie_nom UNIQUE (nom)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Centres d'intérêt choisis par un utilisateur, parmi les catégories d'activités.
+-- interets_choisis_le NULL : le compte n'a pas encore passé l'étape (inscription nouvelle).
+CREATE TABLE interet (
+	utilisateur_id INT NOT NULL,
+	categorie_id INT NOT NULL,
+	PRIMARY KEY (utilisateur_id, categorie_id),
+	CONSTRAINT fk_interet_utilisateur
+		FOREIGN KEY (utilisateur_id) REFERENCES utilisateur(id)
+		ON UPDATE CASCADE
+		ON DELETE CASCADE,
+	CONSTRAINT fk_interet_categorie
+		FOREIGN KEY (categorie_id) REFERENCES categorie(id)
+		ON UPDATE CASCADE
+		ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE activite (
