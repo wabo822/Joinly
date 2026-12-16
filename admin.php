@@ -1,5 +1,34 @@
 <?php
 require "config.php";
+require_once "verification_email.php";
+
+function afficher_flash_admin() {
+	if (!isset($_SESSION["flash_admin"]) || !is_array($_SESSION["flash_admin"])) {
+		return;
+	}
+	$flash = $_SESSION["flash_admin"];
+	unset($_SESSION["flash_admin"]);
+	$type_flash = "erreur";
+	$texte_flash = "";
+	if (isset($flash["type"]) && $flash["type"] == "ok") {
+		$type_flash = "ok";
+	}
+	if (isset($flash["texte"]) && is_string($flash["texte"])) {
+		$texte_flash = $flash["texte"];
+	}
+	if ($texte_flash != "") {
+		ecrire_message($type_flash, $texte_flash);
+	}
+}
+
+function ecrire_formulaire_suppression_compte($id) {
+	echo "<form action=\"traitement_admin.php\" method=\"post\" class=\"form-en-ligne\" onsubmit=\"return confirm('Confirmez-vous la suppression définitive de ce compte ?');\">";
+	echo "<input type=\"hidden\" name=\"action\" value=\"supprimer_utilisateur\">";
+	echo "<input type=\"hidden\" name=\"utilisateur_id\" value=\"" . echapper($id) . "\">";
+	champ_csrf_email();
+	echo "<input class=\"bouton bouton-danger\" type=\"submit\" value=\"Supprimer le compte\">";
+	echo "</form>";
+}
 
 ecrire_entete("Administration");
 
@@ -10,6 +39,7 @@ if (!est_connecte()) {
 } else {
 	$utilisateur_id = $_SESSION["utilisateur_id"] + 0;
 	echo "<h1>Administration</h1>\n";
+	afficher_flash_admin();
 	echo "<p class=\"actions-ligne\"><a class=\"bouton\" href=\"dashboard.php\">Tableau de bord</a></p>\n";
 
 	$res_stats = $conn->query("SELECT
@@ -46,7 +76,7 @@ if (!est_connecte()) {
 			echo "<td>" . echapper($ligne["statut"]) . "</td>\n";
 			echo "<td>";
 			if (($ligne["id"] + 0) == $utilisateur_id) {
-				echo "Votre compte";
+				echo "Votre compte ";
 			} else {
 				$sel_membre = "";
 				$sel_orga = "";
@@ -78,8 +108,9 @@ if (!est_connecte()) {
 				echo "<input type=\"hidden\" name=\"action\" value=\"" . $action_statut . "\">";
 				echo "<input type=\"hidden\" name=\"utilisateur_id\" value=\"" . echapper($ligne["id"]) . "\">";
 				echo "<input class=\"" . $classe_statut . "\" type=\"submit\" value=\"" . $libelle_statut . "\">";
-				echo "</form>";
+				echo "</form> ";
 			}
+			ecrire_formulaire_suppression_compte($ligne["id"]);
 			echo "</td>\n";
 			echo "</tr>\n";
 			$ligne = $res_u->fetch_assoc();
