@@ -49,6 +49,7 @@ Mot de passe pour tous : `demo123` (pour la démo uniquement).
 - Inscription, connexion, déconnexion
 - Modification du profil (nom, e-mail, type de profil, changement de mot de passe facultatif)
 - Choix des centres d'intérêt à la première connexion (catégories d'activités), modifiable depuis Mon compte
+- Suggestions « Recommandé pour vous » sur l'accueil et la liste des activités, d'après ces centres d'intérêt
 - Inscription et désinscription à une activité (places calculées par sous-requête)
 - Espace organisateur : créer ou modifier une activité, voir les inscrits, supprimer ses activités
 - Administration : utilisateurs et droits, désactiver ou réactiver un compte, FAQ, CGU et mentions légales, messages de contact, liste des activités, tableau de bord (statistiques et graphiques)
@@ -59,7 +60,7 @@ Mot de passe pour tous : `demo123` (pour la démo uniquement).
 - Paiement Stripe, remboursements, réservation de places
 - E-mails (codes de confirmation, rappels, billets avec QR code)
 - Connexion Google
-- Recommandations automatiques, classements
+- Classements
 - Favoris, abonnement aux organisateurs
 - Avis et commentaires
 - Carte (Leaflet / coordonnées GPS)

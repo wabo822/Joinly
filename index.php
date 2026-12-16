@@ -1,5 +1,6 @@
 <?php
 require "config.php";
+require "recommandations.php";
 
 ecrire_entete("Accueil");
 ?>
@@ -22,6 +23,7 @@ ecrire_entete("Accueil");
 </section>
 
 <?php
+$ids_recommandes = ecrire_recommandations($conn, 3);
 $sql = "SELECT a.id, a.titre, a.description, a.ville, a.date_debut, a.nb_places,
 		DATE_FORMAT(a.heure_debut, '%H:%i') AS heure_debut,
 		c.nom AS categorie_nom,
@@ -30,9 +32,11 @@ $sql = "SELECT a.id, a.titre, a.description, a.ville, a.date_debut, a.nb_places,
 	FROM activite a
 	INNER JOIN categorie c ON a.categorie_id = c.id
 	INNER JOIN utilisateur u ON a.organisateur_id = u.id
-	WHERE a.date_debut >= CURDATE()
-	ORDER BY a.date_debut ASC, a.heure_debut ASC
-	LIMIT 3";
+	WHERE a.date_debut >= CURDATE()";
+if ($ids_recommandes) {
+	$sql .= " AND a.id NOT IN (" . implode(",", array_map("intval", $ids_recommandes)) . ")";
+}
+$sql .= " ORDER BY a.date_debut ASC, a.heure_debut ASC LIMIT 3";
 
 $resultat = $conn->query($sql);
 $activites = $resultat ? $resultat->fetch_all(MYSQLI_ASSOC) : [];
@@ -62,7 +66,7 @@ $conn->close();
 			<?php $version_carrousel = substr(hash_file("sha256", __DIR__ . "/js/carrousel-activites.js"), 0, 12); ?>
 			<script src="js/carrousel-activites.js?v=<?php echo $version_carrousel; ?>" defer></script>
 		<?php } ?>
-	<?php } else { ?>
+	<?php } else if (!$ids_recommandes) { ?>
 		<p>Aucune activité à venir pour le moment.</p>
 	<?php } ?>
 </section>
