@@ -772,3 +772,159 @@ th {
 	position: relative;
 	height: 260px;
 }
+
+/* Choix des centres d'intérêt */
+
+.ecran-interets {
+	display: flex;
+	flex-direction: column;
+	max-width: 28rem;
+	margin: 0 auto;
+	padding-bottom: 5.5rem;
+}
+
+.ecran-interets h1 {
+	margin: 0.25rem 0 0.5rem;
+	color: #16181d;
+	font-size: clamp(1.85rem, 5vw, 2.2rem);
+	line-height: 1.12;
+	letter-spacing: -0.03em;
+}
+
+.ecran-interets .sous-titre {
+	margin: 0 0 1.5rem;
+	color: var(--texte-doux);
+	font-size: 1.05rem;
+}
+
+.formulaire-interets {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+}
+
+.pastilles {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.75rem;
+}
+
+.pastille {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: 0.7rem 1.15rem;
+	background-color: var(--blanc);
+	color: #1a1a1a;
+	border: 1px solid #e4e7ec;
+	border-radius: 999px;
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.pastille span {
+	display: inline-flex;
+	align-items: center;
+}
+
+.pastille input {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.pastille input:focus-visible {
+	outline: none;
+}
+
+.pastille:focus-within {
+	outline: 3px solid var(--bleu-clair);
+	outline-offset: 2px;
+}
+
+.pastille:has(input:checked) {
+	background-color: var(--bleu-marine);
+	border-color: var(--bleu-marine);
+	color: var(--blanc);
+	box-shadow: none;
+}
+
+.pastille:has(input:checked) span::before {
+	content: "";
+	display: inline-block;
+	width: 0.4rem;
+	height: 0.7rem;
+	margin-right: 0.45rem;
+	border: solid var(--blanc);
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg) translateY(-0.1rem);
+}
+
+.barre-onboarding {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.75rem;
+	position: fixed;
+	z-index: 5;
+	left: 50%;
+	bottom: 0;
+	width: min(28rem, 100%);
+	margin: 0;
+	padding: 0.85rem 1.25rem calc(0.85rem + env(safe-area-inset-bottom));
+	box-sizing: border-box;
+	transform: translateX(-50%);
+	background-color: var(--fond);
+	border-top: 1px solid var(--bordure);
+}
+
+/* L'étape est un écran court : le pied de page passerait sous la barre fixe. */
+main:has(.ecran-interets) + .pied {
+	display: none;
+}
+
+.barre-onboarding .bouton-secondaire {
+	order: -1;
+}
+
+.barre-onboarding .bouton {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	padding: 0.8rem 1rem;
+	border-radius: 12px;
+}
+
+.barre-onboarding .bouton-secondaire {
+	background-color: var(--blanc);
+	color: #1a1a1a;
+	border-color: #d5deea;
+}
+
+.barre-onboarding .bouton-secondaire:hover,
+.barre-onboarding .bouton-secondaire:focus-visible {
+	background-color: var(--fond);
+	color: var(--bleu-marine);
+	border-color: var(--bleu);
+}
+
+.barre-onboarding .bouton:disabled,
+.barre-onboarding .bouton:disabled:hover,
+.barre-onboarding .bouton:disabled:focus-visible {
+	background-color: #eceff3;
+	border-color: #eceff3;
+	color: #9aa3b2;
+	cursor: default;
+}
+
+.pastilles-compte {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}

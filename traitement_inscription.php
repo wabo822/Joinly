@@ -44,8 +44,8 @@ if (est_connecte() || !csrf_email_valide()) {
 		} else {
 			$mot_de_passe_hash = password_hash($mot_de_passe, PASSWORD_BCRYPT);
 
-			$sql = "INSERT INTO utilisateur (nom, email, mot_de_passe, role, type_profil, statut, date_inscription, email_verifie_le)
-				VALUES (?, ?, ?, ?, ?, 'actif', NOW(), NULL)";
+			$sql = "INSERT INTO utilisateur (nom, email, mot_de_passe, role, type_profil, statut, date_inscription, email_verifie_le, interets_choisis_le)
+				VALUES (?, ?, ?, ?, ?, 'actif', NOW(), NULL, NULL)";
 			$stmt = $conn->prepare($sql);
 			if ($stmt) {
 				$stmt->bind_param("sssss", $nom, $email, $mot_de_passe_hash, $role, $type_profil);
