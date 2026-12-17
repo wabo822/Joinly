@@ -1,6 +1,7 @@
 <?php
 require "config.php";
 require "verification_email.php";
+require "mots_de_passe.php";
 
 ecrire_entete("Mon compte");
 
@@ -58,13 +59,17 @@ if (!est_connecte()) {
 					<option value="entreprise"<?php echo $sel_ent; ?>>entreprise</option>
 				</select>
 			</div>
+			<p>Pour changer le mot de passe, indiquez le mot de passe actuel, puis saisissez le nouveau deux fois. Laissez ces champs vides pour conserver le mot de passe actuel.</p>
 <?php
-		ecrire_champ("password", "mot_de_passe", "Nouveau mot de passe (facultatif)", "", false);
+		ecrire_saisie_mot_de_passe("mot_de_passe_actuel", "Mot de passe actuel", false, "actuel");
+		ecrire_saisie_mot_de_passe("mot_de_passe", "Nouveau mot de passe", false, "nouveau");
+		ecrire_saisie_mot_de_passe("mot_de_passe_confirmation", "Confirmation du nouveau mot de passe", false, "confirmation");
 ?>
 			<p>Le rôle (« <?php echo echapper($utilisateur["role"]); ?> ») ne peut pas être modifié ici.</p>
 			<input class="bouton" type="submit" value="Enregistrer">
 		</fieldset>
 	</form>
+	<?php ecrire_script_mot_de_passe(); ?>
 </section>
 
 <h2>Mes centres d'intérêt</h2>

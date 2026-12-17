@@ -18,14 +18,25 @@ if (!est_connecte()) {
 	$nom = trim($_POST["nom"]);
 	$email = trim($_POST["email"]);
 	$type_profil = trim($_POST["type_profil"]);
+	$mot_de_passe_actuel = lire_mot_de_passe($_POST["mot_de_passe_actuel"] ?? null);
 	$mot_de_passe = lire_mot_de_passe($_POST["mot_de_passe"] ?? null);
+	$mot_de_passe_confirmation = lire_mot_de_passe($_POST["mot_de_passe_confirmation"] ?? null);
+	$changer_mot_de_passe = $mot_de_passe_actuel !== "" || $mot_de_passe !== "" || $mot_de_passe_confirmation !== "";
 
 	if (!adresse_verifiable($email)) {
 		ecrire_message("erreur", "Adresse e-mail invalide.", "compte.php", "Retour à mon compte");
-	} else if (!mot_de_passe_compatible_bcrypt($mot_de_passe)) {
-		ecrire_message("erreur", "Utilisez un mot de passe de 72 octets maximum, sans caractère nul.", "compte.php", "Retour à mon compte");
 	} else if ($type_profil != "particulier" && $type_profil != "association" && $type_profil != "entreprise") {
 		ecrire_message("erreur", "Le type de profil n'est pas valide.", "compte.php", "Retour à mon compte");
+	} else if ($changer_mot_de_passe && ($mot_de_passe_actuel === "" || $mot_de_passe === "" || $mot_de_passe_confirmation === "")) {
+		ecrire_message("erreur", "Pour changer le mot de passe, renseignez le mot de passe actuel, le nouveau mot de passe et sa confirmation.", "compte.php", "Retour à mon compte");
+	} else if ($changer_mot_de_passe && $mot_de_passe !== $mot_de_passe_confirmation) {
+		ecrire_message("erreur", message_confirmation_mot_de_passe(), "compte.php", "Retour à mon compte");
+	} else if ($changer_mot_de_passe && !mot_de_passe_compatible_bcrypt($mot_de_passe)) {
+		ecrire_message("erreur", "Utilisez un mot de passe de 72 octets maximum, sans caractère nul.", "compte.php", "Retour à mon compte");
+	} else if ($changer_mot_de_passe && !mot_de_passe_respecte_la_regle($mot_de_passe)) {
+		ecrire_message("erreur", regle_mot_de_passe(), "compte.php", "Retour à mon compte");
+	} else if ($changer_mot_de_passe && !mot_de_passe_actuel_correct($conn, $utilisateur_id, $mot_de_passe_actuel)) {
+		ecrire_message("erreur", "Le mot de passe actuel est incorrect.", "compte.php", "Retour à mon compte");
 	} else {
 		$sql_verif = "SELECT id FROM utilisateur WHERE email = ? AND id <> ?";
 		$stmt_verif = $conn->prepare($sql_verif);
