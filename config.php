@@ -23,6 +23,18 @@ $conn->set_charset("utf8mb4");
 // session_start et $_SESSION servent à garder l'utilisateur connecté.
 session_start();
 
+// Tant que les centres d'intérêt ne sont pas choisis, seules ces pages restent ouvertes.
+function page_sans_choix_interets() {
+	$script = "";
+	if (isset($_SERVER["SCRIPT_FILENAME"]) && is_string($_SERVER["SCRIPT_FILENAME"])) {
+		$script = basename($_SERVER["SCRIPT_FILENAME"]);
+	}
+	if ($script == "interets.php" || $script == "deconnexion.php" || $script == "verifier_email.php") {
+		return true;
+	}
+	return false;
+}
+
 // Protège le texte affiché dans la page HTML.
 function echapper($texte) {
 	return htmlspecialchars($texte, ENT_QUOTES, "UTF-8");
@@ -31,7 +43,7 @@ function echapper($texte) {
 // Si le compte a été suspendu, on le déconnecte.
 if (isset($_SESSION["utilisateur_id"])) {
 	$id_session = $_SESSION["utilisateur_id"] + 0;
-	$req = $conn->prepare("SELECT nom, role, statut FROM utilisateur WHERE id = ?");
+	$req = $conn->prepare("SELECT nom, role, statut, interets_choisis_le FROM utilisateur WHERE id = ?");
 	if ($req) {
 		$req->bind_param("i", $id_session);
 		$req->execute();
@@ -40,6 +52,11 @@ if (isset($_SESSION["utilisateur_id"])) {
 		if ($compte && $compte["statut"] == "actif") {
 			$_SESSION["nom"] = $compte["nom"];
 			$_SESSION["role"] = $compte["role"];
+			if ($compte["interets_choisis_le"] === null && !page_sans_choix_interets()) {
+				$conn->close();
+				header("Location: interets.php");
+				exit;
+			}
 		} else {
 			session_destroy();
 			session_start();

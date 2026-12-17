@@ -901,6 +901,10 @@ main:has(.ecran-interets) + .pied {
 	border-radius: 12px;
 }
 
+.barre-onboarding .bouton:only-child {
+	grid-column: 1 / -1;
+}
+
 .barre-onboarding .bouton-secondaire {
 	background-color: var(--blanc);
 	color: #1a1a1a;
