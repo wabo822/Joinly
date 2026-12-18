@@ -4,7 +4,7 @@
 
 Version simplifiée de JoinLy réalisée pour l'**APP Informatique** de l'ISEP : un site d'inscription à des activités, avec les technologies vues en cours (HTML5, CSS, PHP procédural, requêtes préparées mysqli, MySQL/InnoDB/utf8mb4).
 
-Démo en ligne : [https://isep2.wangjiahan.com](https://isep2.wangjiahan.com)  
+Démo en ligne : [https://joinly.wangjiahan.com](https://joinly.wangjiahan.com)
 La version complète de JoinLy (Flask + PostgreSQL) reste sur [https://isep.wangjiahan.com](https://isep.wangjiahan.com) et n'est pas modifiée.
 
 ## Correspondance avec le cahier des charges

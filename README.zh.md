@@ -4,7 +4,7 @@
 
 这是给 ISEP **APP Info** 课程用的 JoinLy 简化版：活动报名网站，技术栈与课上一致（HTML5、CSS、过程式 PHP、mysqli 预处理、MySQL/InnoDB/utf8mb4）。
 
-线上演示：[https://isep2.wangjiahan.com](https://isep2.wangjiahan.com)  
+线上演示：[https://joinly.wangjiahan.com](https://joinly.wangjiahan.com)
 不要改 [https://isep.wangjiahan.com](https://isep.wangjiahan.com) 上的原版 JoinLy（Flask + PostgreSQL）。
 
 ## 作业要求对照
