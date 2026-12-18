@@ -7,7 +7,7 @@ ecrire_entete("Inscription");
 
 $mot_de_passe = lire_mot_de_passe($_POST["mot_de_passe"] ?? null);
 $mot_de_passe_confirmation = lire_mot_de_passe($_POST["mot_de_passe_confirmation"] ?? null);
-if (est_connecte() || !csrf_email_valide()) {
+if (est_connecte() || !csrf_valide()) {
 	ecrire_message("erreur", "Reprenez l’inscription depuis le formulaire en étant déconnecté.", "inscription.php", "Retour au formulaire");
 } else if (isset($_POST["nom"]) && $_POST["nom"] != ""
 	&& isset($_POST["email"]) && $_POST["email"] != ""
@@ -48,6 +48,10 @@ if (est_connecte() || !csrf_email_valide()) {
 		if ($existe) {
 			ecrire_message("erreur", "Un compte existe déjà avec cette adresse e-mail.", "inscription.php", "Retour au formulaire");
 		} else {
+			// Une association peut à la fois publier et participer.
+			if ($type_profil === "association") {
+				$role = "organisateur";
+			}
 			$mot_de_passe_hash = password_hash($mot_de_passe, PASSWORD_BCRYPT);
 
 			$sql = "INSERT INTO utilisateur (nom, email, mot_de_passe, role, type_profil, statut, date_inscription, email_verifie_le, interets_choisis_le)

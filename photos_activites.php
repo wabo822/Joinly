@@ -19,12 +19,15 @@ function photo_activite($activite) {
 	// Le titre prime sur la description, puis sur la catégorie.
 	foreach (["titre", "description", "categorie_nom"] as $champ) {
 		foreach ($mots_cles as $photo => $mots) {
-			if (preg_match('/\b(?:' . $mots . ')\b/iu', $activite[$champ])) {
+			if (preg_match('/\b(?:' . $mots . ')\b/iu', $activite[$champ] ?? '')) {
 				return "img/activites/" . $photo . ".webp";
 			}
 		}
 	}
 
+	if (($activite["categorie_nom"] ?? "") === "Atelier") {
+		return "img/activites/photo.webp";
+	}
 	return "img/activites/nature.webp";
 }
 

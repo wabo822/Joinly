@@ -91,6 +91,7 @@ CREATE TABLE inscription (
 	id INT AUTO_INCREMENT PRIMARY KEY,
 	utilisateur_id INT NOT NULL,
 	activite_id INT NOT NULL,
+	nb_participants INT NOT NULL DEFAULT 1 CHECK (nb_participants >= 1),
 	date_inscription DATETIME NOT NULL,
 	CONSTRAINT uq_inscription UNIQUE (utilisateur_id, activite_id),
 	CONSTRAINT fk_inscription_utilisateur
@@ -101,6 +102,26 @@ CREATE TABLE inscription (
 		FOREIGN KEY (activite_id) REFERENCES activite(id)
 		ON UPDATE CASCADE
 		ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS forum_sujet (
+	id INT AUTO_INCREMENT PRIMARY KEY,
+	auteur_id INT NOT NULL,
+	titre VARCHAR(150) NOT NULL,
+	contenu TEXT NOT NULL,
+	cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	FOREIGN KEY (auteur_id) REFERENCES utilisateur(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS forum_reponse (
+	id INT AUTO_INCREMENT PRIMARY KEY,
+	sujet_id INT NOT NULL,
+	auteur_id INT NOT NULL,
+	contenu TEXT NOT NULL,
+	cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	INDEX (sujet_id, cree_le, id),
+	FOREIGN KEY (sujet_id) REFERENCES forum_sujet(id) ON DELETE CASCADE,
+	FOREIGN KEY (auteur_id) REFERENCES utilisateur(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE faq (
@@ -173,12 +194,20 @@ INSERT INTO inscription (utilisateur_id, activite_id, date_inscription) VALUES
 	(4, 1, '2026-11-22 11:30:00'),
 	(1, 5, '2026-11-25 19:00:00');
 
+-- Exemples réservés à une installation de démonstration.
+INSERT INTO forum_sujet (auteur_id, titre, contenu) VALUES
+	(1, 'Randonnée à Fontainebleau : que faut-il apporter ?', 'C’est ma première sortie avec le groupe. Est-ce qu’on prévoit une pause pour déjeuner ?'),
+	(2, 'Soirée jeux à Lille : quels jeux apporter ?', 'Je peux apporter deux jeux coopératifs. Qui aimerait expliquer les règles aux débutants ?');
+
+INSERT INTO forum_reponse (sujet_id, auteur_id, contenu) VALUES
+	(1, 3, 'Oui, on pique-nique à midi. Pensez à prendre votre repas, de l’eau et des chaussures de marche.');
+
 INSERT INTO faq (question, reponse, ordre, publie) VALUES
 	('Comment m''inscrire à une activité ?', 'Créez un compte, connectez-vous, ouvrez la fiche de l''activité, puis cliquez sur « Rejoindre cette activité ». Cela n''est possible que s''il reste des places.', 1, 1),
-	('Puis-je annuler mon inscription ?', 'Oui, depuis la fiche de l''activité ou depuis la page « Mon compte ». La place redevient disponible.', 2, 1),
-	('Comment publier une activité ?', 'Lors de l''inscription, choisissez le rôle « Organisateur ». Vous accédez alors à l''espace organisateur pour créer une activité, la modifier et suivre la liste des inscrits.', 3, 1),
+	('Puis-je annuler mon inscription ?', 'Oui, depuis la fiche de l''activité ou depuis la page « Mon compte ». Toutes les places réservées sont alors libérées.', 2, 1),
+	('Comment publier une activité ?', 'Lors de l''inscription, choisissez le rôle « Organisateur ». Les associations disposent automatiquement de ce rôle. Vous accédez alors à l''espace organisateur pour créer une activité, la modifier et suivre la liste des inscrits.', 3, 1),
 	('Y a-t-il un paiement en ligne ?', 'Non. Cette version simplifiée ne gère pas les paiements. Les activités sont gratuites et l''inscription se fait directement sur le site.', 4, 1),
-	('Comment modifier mon profil ?', 'Connectez-vous puis ouvrez la page « Mon compte ». Vous pouvez y modifier votre nom, votre adresse e-mail, votre type de profil et, si besoin, votre mot de passe.', 5, 1);
+	('Comment modifier mon profil ?', 'Connectez-vous puis ouvrez la page « Mon compte ». Vous pouvez y modifier votre nom, votre type de profil et votre mot de passe. Votre adresse e-mail et votre identifiant restent fixes.', 5, 1);
 
 INSERT INTO page_legale (type_page, contenu, date_maj) VALUES
 	('cgu', 'Les présentes conditions générales d''utilisation s''appliquent au site JoinLy, version simplifiée réalisée dans le cadre du cours APP Info de l''ISEP.

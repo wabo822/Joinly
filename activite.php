@@ -18,10 +18,10 @@ if ($id < 1) {
 $sql = "SELECT a.id, a.titre, a.description, a.lieu, a.ville, a.date_debut, a.nb_places,
 		DATE_FORMAT(a.heure_debut, '%H:%i') AS heure_debut,
 		a.organisateur_id,
-		(a.date_debut < CURDATE()) AS est_passee,
+		(TIMESTAMP(a.date_debut, a.heure_debut) < NOW()) AS est_passee,
 		c.nom AS categorie_nom,
 		u.nom AS organisateur_nom,
-		(a.nb_places - (SELECT COUNT(*) FROM inscription i WHERE i.activite_id = a.id)) AS places_restantes
+		(a.nb_places - (SELECT COALESCE(SUM(i.nb_participants), 0) FROM inscription i WHERE i.activite_id = a.id)) AS places_restantes
 	FROM activite a
 	INNER JOIN categorie c ON a.categorie_id = c.id
 	INNER JOIN utilisateur u ON a.organisateur_id = u.id
@@ -44,19 +44,12 @@ if (!$activite) {
 }
 
 // Vérifie si l'utilisateur est déjà inscrit.
-$deja_inscrit = false;
+$inscription = null;
 if (est_connecte()) {
-	$uid = $_SESSION["utilisateur_id"] + 0;
-	$sql_ins = "SELECT id FROM inscription WHERE utilisateur_id = ? AND activite_id = ?";
-	$stmt_ins = $conn->prepare($sql_ins);
-	if ($stmt_ins) {
-		$stmt_ins->bind_param("ii", $uid, $id);
-		$stmt_ins->execute();
-		if ($stmt_ins->get_result()->fetch_assoc()) {
-			$deja_inscrit = true;
-		}
-		$stmt_ins->close();
-	}
+	$inscription = $conn->execute_query(
+		"SELECT nb_participants FROM inscription WHERE utilisateur_id = ? AND activite_id = ?",
+		[$_SESSION["utilisateur_id"], $id]
+	)->fetch_assoc();
 }
 
 $est_orga = peut_gerer_activite($activite);
@@ -84,23 +77,34 @@ if ($est_orga) {
 } else if (!est_connecte()) {
 	echo "<p>Connectez-vous pour rejoindre cette activité.</p>\n";
 	echo "<a class=\"bouton\" href=\"connexion.php\">Connexion</a>\n";
-} else if ($deja_inscrit) {
-	echo "<form action=\"traitement_inscription_activite.php\" method=\"post\">\n";
-	echo "<input type=\"hidden\" name=\"action\" value=\"annuler\">\n";
-	echo "<input type=\"hidden\" name=\"activite_id\" value=\"" . echapper($activite["id"]) . "\">\n";
-	echo "<input class=\"bouton bouton-corail\" type=\"submit\" value=\"Annuler mon inscription\">\n";
-	echo "</form>\n";
-} else if ($activite["places_restantes"] + 0 <= 0) {
-	echo "<p class=\"message\">Cette activité est complète.</p>\n";
-} else if ($activite["est_passee"] + 0 == 1) {
-	echo "<p class=\"message\">Cette activité est déjà passée.</p>\n";
-} else {
-	echo "<form action=\"traitement_inscription_activite.php\" method=\"post\">\n";
-	echo "<input type=\"hidden\" name=\"action\" value=\"rejoindre\">\n";
-	echo "<input type=\"hidden\" name=\"activite_id\" value=\"" . echapper($activite["id"]) . "\">\n";
-	echo "<input class=\"bouton\" type=\"submit\" value=\"Rejoindre cette activité\">\n";
-	echo "</form>\n";
-}
+} else if ($inscription) { ?>
+		<form action="traitement_inscription_activite.php" method="post">
+			<?php champ_csrf(); ?>
+			<input type="hidden" name="action" value="annuler">
+			<input type="hidden" name="activite_id" value="<?= echapper($id) ?>">
+			<p>Places réservées : <strong><?= echapper($inscription["nb_participants"]) ?></strong></p>
+			<button class="bouton bouton-corail" type="submit">Annuler mon inscription</button>
+		</form>
+<?php } else if ($activite["est_passee"]) { ?>
+		<p class="message">Cette activité a déjà commencé.</p>
+<?php } else if ($activite["places_restantes"] <= 0) { ?>
+		<p class="message">Cette activité est complète.</p>
+<?php } else { ?>
+		<form action="traitement_inscription_activite.php" method="post">
+			<?php champ_csrf(); ?>
+			<input type="hidden" name="action" value="rejoindre">
+			<input type="hidden" name="activite_id" value="<?= echapper($id) ?>">
+			<?php if (est_association()) { ?>
+				<div class="champ">
+					<label for="nb_participants">Nombre de participants de l’association</label>
+					<input type="number" name="nb_participants" id="nb_participants" min="1"
+						max="<?= echapper($activite["places_restantes"]) ?>" required>
+					<small>Indiquez le nombre total de personnes, vous compris si vous participez.</small>
+				</div>
+			<?php } ?>
+			<button class="bouton" type="submit">Rejoindre cette activité</button>
+		</form>
+<?php }
 ?>
 	</div>
 </article>

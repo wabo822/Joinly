@@ -2,6 +2,10 @@
 require 'config.php';
 require 'verification_email.php';
 
+if (est_connecte()) {
+    // Une ancienne demande de changement d’adresse ne peut plus être reprise.
+    unset($_SESSION['verification_email']);
+}
 $contexte = $_SESSION['verification_email'] ?? null;
 $messages = [];
 $renvoyer = false;
@@ -9,7 +13,7 @@ $renvoyer = false;
 if (!$contexte) {
     $messages[] = ['erreur', 'Connectez-vous pour reprendre la vérification de votre adresse.', 'connexion.php', 'Se connecter'];
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!csrf_email_valide()) {
+    if (!csrf_valide()) {
         $messages[] = ['erreur', 'Formulaire expiré. Réessayez depuis cette page.', '', ''];
     } elseif (($_POST['action'] ?? '') === 'renvoyer') {
         $renvoyer = true;
@@ -22,24 +26,20 @@ if (!$contexte) {
             if (!confirmer_code($conn, $contexte, $code)) {
                 throw new DomainException('Code incorrect.');
             }
-            $deja_connecte = est_connecte();
             unset($_SESSION['verification_email']);
-            if (!$deja_connecte) {
-                $compte = $conn->execute_query(
-                    'SELECT id, nom, role, statut, interets_choisis_le FROM utilisateur WHERE id = ?',
-                    [(int) $contexte['id']]
-                )->fetch_assoc();
-                if ($compte && $compte['statut'] === 'actif') {
-                    session_regenerate_id(true);
-                    unset($_SESSION['verification_email']);
-                    $_SESSION['utilisateur_id'] = $compte['id'];
-                    $_SESSION['nom'] = $compte['nom'];
-                    $_SESSION['role'] = $compte['role'];
-                    if ($compte['interets_choisis_le'] === null) {
-                        $conn->close();
-                        header("Location: interets.php");
-                        exit;
-                    }
+            $compte = $conn->execute_query(
+                'SELECT id, nom, role, statut, interets_choisis_le FROM utilisateur WHERE id = ?',
+                [(int) $contexte['id']]
+            )->fetch_assoc();
+            if ($compte && $compte['statut'] === 'actif') {
+                session_regenerate_id(true);
+                $_SESSION['utilisateur_id'] = $compte['id'];
+                $_SESSION['nom'] = $compte['nom'];
+                $_SESSION['role'] = $compte['role'];
+                if ($compte['interets_choisis_le'] === null) {
+                    $conn->close();
+                    header("Location: interets.php");
+                    exit;
                 }
             }
             $connecte = est_connecte();
@@ -66,13 +66,13 @@ if (isset($_SESSION['verification_email'])) {
 ?>
 <p>Saisissez le code à six chiffres envoyé à <strong><?= echapper($contexte['email']) ?></strong>. Il est valable 15 minutes.</p>
 <form class="formulaire" method="post">
-    <?php champ_csrf_email(); ?>
+    <?php champ_csrf(); ?>
     <label for="code">Code de vérification</label>
     <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" required>
     <button class="bouton" type="submit">Confirmer mon adresse</button>
 </form>
 <form method="post">
-    <?php champ_csrf_email(); ?>
+    <?php champ_csrf(); ?>
     <button class="bouton bouton-secondaire" type="submit" name="action" value="renvoyer">Renvoyer le code</button>
 </form>
 <?php

@@ -1,6 +1,5 @@
 <?php
 require "config.php";
-require "verification_email.php";
 require "mots_de_passe.php";
 
 ecrire_entete("Mon compte");
@@ -41,15 +40,17 @@ if (!est_connecte()) {
 
 <section class="fiche">
 	<h2>Modifier mon profil</h2>
-	<p>En cas de changement d’adresse, votre adresse actuelle reste valable jusqu’à la confirmation de la nouvelle.</p>
-	<?php if (isset($_SESSION["verification_email"])) { ?><p><a href="verifier_email.php">Reprendre la vérification</a></p><?php } ?>
+	<dl class="identite">
+		<dt>Identifiant</dt><dd><?= echapper($utilisateur_id) ?></dd>
+		<dt>Adresse e-mail</dt><dd><?= echapper($utilisateur["email"]) ?></dd>
+	</dl>
+	<p>Votre identifiant et votre adresse e-mail ne peuvent pas être modifiés.</p>
 	<form class="formulaire" action="traitement_profil.php" method="post">
 		<fieldset>
 			<legend>Vos informations</legend>
-			<?php champ_csrf_email(); ?>
+			<?php champ_csrf(); ?>
 <?php
 		ecrire_champ("text", "nom", "Nom", $utilisateur["nom"]);
-		ecrire_champ("email", "email", "Adresse e-mail", $utilisateur["email"]);
 ?>
 			<div class="champ">
 				<label for="type_profil">Type de profil</label>
@@ -59,6 +60,9 @@ if (!est_connecte()) {
 					<option value="entreprise"<?php echo $sel_ent; ?>>entreprise</option>
 				</select>
 			</div>
+			<?php if (!est_organisateur()) { ?>
+				<small>Changer de profil ne change pas votre rôle. Pour publier une activité, <a href="contact.php">contactez l’administration</a>.</small>
+			<?php } ?>
 			<p>Pour changer le mot de passe, indiquez le mot de passe actuel, puis saisissez le nouveau deux fois. Laissez ces champs vides pour conserver le mot de passe actuel.</p>
 <?php
 		ecrire_saisie_mot_de_passe("mot_de_passe_actuel", "Mot de passe actuel", false, "actuel");
@@ -96,7 +100,7 @@ if (!est_connecte()) {
 <?php
 		$sql_ins = "SELECT a.id, a.titre, a.ville, a.date_debut,
 				DATE_FORMAT(a.heure_debut, '%H:%i') AS heure_debut,
-				ins.date_inscription
+				ins.nb_participants, ins.date_inscription
 			FROM inscription ins
 			INNER JOIN activite a ON ins.activite_id = a.id
 			WHERE ins.utilisateur_id = ?
@@ -108,15 +112,17 @@ if (!est_connecte()) {
 			$res_ins = $stmt_ins->get_result();
 			$ligne = $res_ins->fetch_assoc();
 			if ($ligne) {
-				ecrire_debut_tableau(array("Activité", "Ville", "Date", "Inscrit le", ""));
+				ecrire_debut_tableau(array("Activité", "Ville", "Date", "Places", "Inscrit le", ""));
 				while ($ligne) {
 					echo "<tr>\n";
 					echo "<td><a href=\"activite.php?id=" . echapper($ligne["id"]) . "\">" . echapper($ligne["titre"]) . "</a></td>\n";
 					echo "<td>" . echapper($ligne["ville"]) . "</td>\n";
 					echo "<td>" . echapper($ligne["date_debut"]) . " à " . echapper($ligne["heure_debut"]) . "</td>\n";
+					echo "<td>" . echapper($ligne["nb_participants"]) . "</td>\n";
 					echo "<td>" . echapper($ligne["date_inscription"]) . "</td>\n";
 					echo "<td>";
 					echo "<form action=\"traitement_inscription_activite.php\" method=\"post\">";
+					champ_csrf();
 					echo "<input type=\"hidden\" name=\"action\" value=\"annuler\">";
 					echo "<input type=\"hidden\" name=\"activite_id\" value=\"" . echapper($ligne["id"]) . "\">";
 					echo "<input class=\"bouton bouton-corail\" type=\"submit\" value=\"Annuler\">";

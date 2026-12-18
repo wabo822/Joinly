@@ -28,11 +28,11 @@ $sql = "SELECT a.id, a.titre, a.description, a.ville, a.date_debut, a.nb_places,
 		DATE_FORMAT(a.heure_debut, '%H:%i') AS heure_debut,
 		c.nom AS categorie_nom,
 		u.nom AS organisateur_nom,
-		(a.nb_places - (SELECT COUNT(*) FROM inscription i WHERE i.activite_id = a.id)) AS places_restantes
+		(a.nb_places - (SELECT COALESCE(SUM(i.nb_participants), 0) FROM inscription i WHERE i.activite_id = a.id)) AS places_restantes
 	FROM activite a
 	INNER JOIN categorie c ON a.categorie_id = c.id
 	INNER JOIN utilisateur u ON a.organisateur_id = u.id
-	WHERE a.date_debut >= CURDATE()";
+	WHERE (a.date_debut > CURDATE() OR (a.date_debut = CURDATE() AND a.heure_debut >= CURTIME()))";
 if ($ids_recommandes) {
 	$sql .= " AND a.id NOT IN (" . implode(",", array_map("intval", $ids_recommandes)) . ")";
 }

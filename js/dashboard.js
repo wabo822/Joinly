@@ -29,7 +29,7 @@ if (typeof Chart !== "undefined" && typeof donneesTableauBord !== "undefined") {
 		data: {
 			labels: donneesTableauBord.mois.libelles,
 			datasets: [{
-				label: "Inscriptions",
+				label: "Places réservées",
 				data: donneesTableauBord.mois.valeurs,
 				backgroundColor: "#1d4f91"
 			}]

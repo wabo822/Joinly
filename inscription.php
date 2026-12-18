@@ -1,6 +1,5 @@
 <?php
 require "config.php";
-require "verification_email.php";
 require "mots_de_passe.php";
 
 ecrire_entete("Inscription");
@@ -11,7 +10,7 @@ ecrire_entete("Inscription");
 <form class="formulaire" action="traitement_inscription.php" method="post">
 	<fieldset>
 		<legend>Vos informations</legend>
-		<?php champ_csrf_email(); ?>
+		<?php champ_csrf(); ?>
 <?php
 ecrire_champ("text", "nom", "Nom");
 ecrire_champ("email", "email", "Adresse e-mail");
@@ -26,11 +25,12 @@ ecrire_saisie_mot_de_passe("mot_de_passe_confirmation", "Confirmation du mot de 
 				<option value="entreprise">Entreprise</option>
 			</select>
 		</div>
-		<div class="champ">
+		<p class="aide-association">Une association peut organiser des activités et inscrire plusieurs participants à une sortie.</p>
+		<div class="champ choix-role">
 			<label for="role">Rôle</label>
 			<select id="role" name="role" required>
 				<option value="membre">Participant</option>
-				<option value="organisateur">Organisateur</option>
+				<option value="organisateur">Organisateur et participant</option>
 			</select>
 		</div>
 		<input class="bouton" type="submit" value="Créer mon compte">

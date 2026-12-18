@@ -1,6 +1,5 @@
 <?php
 require "config.php";
-require "verification_email.php";
 
 function ids_categories_post() {
 	$ids = [];
@@ -97,7 +96,7 @@ if (!est_connecte()) {
 		$erreur = "";
 		$termine = false;
 		if ($_SERVER["REQUEST_METHOD"] === "POST") {
-			if (!csrf_email_valide()) {
+			if (!csrf_valide()) {
 				$erreur = "Formulaire expiré. Réessayez depuis cette page.";
 			} else {
 				$action = $_POST["action"] ?? "";
@@ -140,19 +139,20 @@ if (!est_connecte()) {
 			}
 			if ($onboarding) {
 				$titre = "Choisissez vos centres d'intérêt";
-				$sous_titre = "Pour de meilleures recommandations d'activités.";
+				$sous_titre = "Sélectionnez une ou plusieurs images pour découvrir des activités qui vous plaisent.";
 			} else {
 				$titre = "Vos centres d'intérêt";
-				$sous_titre = "Ils servent à vous proposer des activités.";
+				$sous_titre = "Sélectionnez les activités qui vous plaisent pour personnaliser vos suggestions.";
 			}
-			echo "<div class=\"ecran-interets\">\n";
+			$classe = $onboarding ? "ecran-interets premier-choix" : "ecran-interets";
+			echo "<div class=\"" . $classe . "\">\n";
 			echo "<h1>" . echapper($titre) . "</h1>\n";
 			echo "<p class=\"sous-titre\">" . echapper($sous_titre) . "</p>\n";
 			if (count($categories) === 0) {
 				echo "<p>Aucune catégorie n'est disponible pour le moment.</p>\n";
 			}
 			echo "<form class=\"formulaire-interets\" method=\"post\" action=\"interets.php\">\n";
-			champ_csrf_email();
+			champ_csrf();
 			echo "<div class=\"pastilles\">\n";
 			$i = 0;
 			while ($i < count($categories)) {
@@ -161,10 +161,14 @@ if (!est_connecte()) {
 				if (isset($selection[(int) $cat["id"]])) {
 					$coche = " checked";
 				}
-				echo "<label class=\"pastille\">";
-				echo "<input type=\"checkbox\" name=\"categories[]\" value=\"" . echapper($cat["id"]) . "\"" . $coche . ">";
-				echo "<span>" . echapper($cat["nom"]) . "</span>";
-				echo "</label>\n";
+				$photo = photo_activite(["categorie_nom" => $cat["nom"]]);
+				?>
+				<label class="pastille">
+					<input type="checkbox" name="categories[]" value="<?= echapper($cat["id"]) ?>"<?= $coche ?>>
+					<img src="<?= echapper($photo) ?>" width="1200" height="675" alt="">
+					<span><?= echapper($cat["nom"]) ?></span>
+				</label>
+				<?php
 				$i = $i + 1;
 			}
 			echo "</div>\n";

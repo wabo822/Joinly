@@ -16,7 +16,7 @@ if (!est_connecte()) {
 
 	if ($id > 0) {
 		$sql = "SELECT a.id, a.titre, a.organisateur_id, a.nb_places,
-				COUNT(ins.id) AS nb_inscrits
+				COALESCE(SUM(ins.nb_participants), 0) AS nb_inscrits
 			FROM activite a
 			LEFT JOIN inscription ins ON ins.activite_id = a.id
 			WHERE a.id = ?
@@ -38,7 +38,7 @@ if (!est_connecte()) {
 			echo "<h1>Inscrits : " . echapper($activite["titre"]) . "</h1>\n";
 			echo "<p>" . echapper($activite["nb_inscrits"]) . " inscrit(s) sur " . echapper($activite["nb_places"]) . " places.</p>\n";
 
-			$sql_ins = "SELECT u.nom, ins.date_inscription
+			$sql_ins = "SELECT u.nom, ins.nb_participants, ins.date_inscription
 				FROM inscription ins
 				INNER JOIN utilisateur u ON ins.utilisateur_id = u.id
 				WHERE ins.activite_id = ?
@@ -50,10 +50,11 @@ if (!est_connecte()) {
 				$res_ins = $stmt_ins->get_result();
 				$ligne = $res_ins->fetch_assoc();
 				if ($ligne) {
-					ecrire_debut_tableau(array("Nom", "Date d'inscription"));
+					ecrire_debut_tableau(array("Nom", "Participants", "Date d'inscription"));
 					while ($ligne) {
 						echo "<tr>\n";
 						echo "<td>" . echapper($ligne["nom"]) . "</td>\n";
+						echo "<td>" . echapper($ligne["nb_participants"]) . "</td>\n";
 						echo "<td>" . echapper($ligne["date_inscription"]) . "</td>\n";
 						echo "</tr>\n";
 						$ligne = $res_ins->fetch_assoc();
@@ -78,7 +79,7 @@ if (!est_connecte()) {
 
 		$sql = "SELECT a.id, a.titre, a.ville, a.date_debut, a.nb_places,
 				DATE_FORMAT(a.heure_debut, '%H:%i') AS heure_debut,
-				COUNT(ins.id) AS nb_inscrits
+				COALESCE(SUM(ins.nb_participants), 0) AS nb_inscrits
 			FROM activite a
 			LEFT JOIN inscription ins ON ins.activite_id = a.id
 			WHERE a.organisateur_id = ?
@@ -102,6 +103,7 @@ if (!est_connecte()) {
 					echo "<a href=\"activite.php?id=" . echapper($ligne["id"]) . "\">Fiche</a> · ";
 					echo "<a href=\"creer_activite.php?id=" . echapper($ligne["id"]) . "\">Modifier</a> ";
 					echo "<form action=\"traitement_supprimer_activite.php\" method=\"post\" class=\"form-en-ligne\">";
+					champ_csrf();
 					echo "<input type=\"hidden\" name=\"activite_id\" value=\"" . echapper($ligne["id"]) . "\">";
 					echo "<input class=\"bouton bouton-danger\" type=\"submit\" value=\"Supprimer\">";
 					echo "</form></td>\n";

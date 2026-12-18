@@ -4,7 +4,7 @@ set -euo pipefail
 site=/var/www/joinly-simple-deploy
 repo="$site/source.git"
 remote=https://github.com/wabo822/Joinly.git
-hostname=isep2.wangjiahan.com
+hostname=joinly.wangjiahan.com
 
 exec 9>"$site/deploy.lock"
 flock -n 9 || exit 0
@@ -51,9 +51,10 @@ if [[ ! -d "$release" ]]; then
 fi
 
 activate "$release"
-for path in / /activites.php; do
-	curl --fail --silent --show-error --noproxy '*' --resolve "$hostname:443:127.0.0.1" \
-		--connect-timeout 2 --max-time 8 -o "$staging/page.html" "https://$hostname$path"
+for path in / /activites.php /forum.php; do
+	status=$(curl --fail --silent --show-error --noproxy '*' --resolve "$hostname:443:127.0.0.1" \
+		--connect-timeout 2 --max-time 8 --write-out '%{http_code}' -o "$staging/page.html" "https://$hostname$path")
+	test "$status" = 200
 	grep -qi '</html>' "$staging/page.html"
 done
 

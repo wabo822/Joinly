@@ -72,6 +72,7 @@ if (!est_connecte()) {
 ?>
 <form class="formulaire" action="traitement_creer_activite.php" method="post">
 <?php
+		champ_csrf();
 		if ($activite) {
 			echo "<input type=\"hidden\" name=\"activite_id\" value=\"" . echapper($activite["id"]) . "\">\n";
 		}
