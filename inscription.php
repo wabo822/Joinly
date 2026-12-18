@@ -1,6 +1,7 @@
 <?php
 require "config.php";
 require "verification_email.php";
+require "mots_de_passe.php";
 
 ecrire_entete("Inscription");
 ?>
@@ -14,7 +15,8 @@ ecrire_entete("Inscription");
 <?php
 ecrire_champ("text", "nom", "Nom");
 ecrire_champ("email", "email", "Adresse e-mail");
-ecrire_champ("password", "mot_de_passe", "Mot de passe");
+ecrire_saisie_mot_de_passe("mot_de_passe", "Mot de passe", true, "nouveau");
+ecrire_saisie_mot_de_passe("mot_de_passe_confirmation", "Confirmation du mot de passe", true, "confirmation");
 ?>
 		<div class="champ">
 			<label for="type_profil">Type de profil</label>
@@ -34,6 +36,7 @@ ecrire_champ("password", "mot_de_passe", "Mot de passe");
 		<input class="bouton" type="submit" value="Créer mon compte">
 	</fieldset>
 </form>
+<?php ecrire_script_mot_de_passe(); ?>
 <p>Déjà inscrit ? <a href="connexion.php">Se connecter</a></p>
 <?php
 $conn->close();

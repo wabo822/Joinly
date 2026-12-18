@@ -6,11 +6,13 @@ require "mots_de_passe.php";
 ecrire_entete("Inscription");
 
 $mot_de_passe = lire_mot_de_passe($_POST["mot_de_passe"] ?? null);
+$mot_de_passe_confirmation = lire_mot_de_passe($_POST["mot_de_passe_confirmation"] ?? null);
 if (est_connecte() || !csrf_email_valide()) {
 	ecrire_message("erreur", "Reprenez l’inscription depuis le formulaire en étant déconnecté.", "inscription.php", "Retour au formulaire");
 } else if (isset($_POST["nom"]) && $_POST["nom"] != ""
 	&& isset($_POST["email"]) && $_POST["email"] != ""
 	&& $mot_de_passe !== ""
+	&& $mot_de_passe_confirmation !== ""
 	&& isset($_POST["type_profil"]) && $_POST["type_profil"] != ""
 	&& isset($_POST["role"]) && $_POST["role"] != "") {
 
@@ -21,8 +23,12 @@ if (est_connecte() || !csrf_email_valide()) {
 
 	if (!adresse_verifiable($email)) {
 		ecrire_message("erreur", "Adresse e-mail invalide.", "inscription.php", "Retour au formulaire");
+	} else if ($mot_de_passe !== $mot_de_passe_confirmation) {
+		ecrire_message("erreur", message_confirmation_mot_de_passe(), "inscription.php", "Retour au formulaire");
 	} else if (!mot_de_passe_compatible_bcrypt($mot_de_passe)) {
 		ecrire_message("erreur", "Utilisez un mot de passe de 72 octets maximum, sans caractère nul.", "inscription.php", "Retour au formulaire");
+	} else if (!mot_de_passe_respecte_la_regle($mot_de_passe)) {
+		ecrire_message("erreur", regle_mot_de_passe(), "inscription.php", "Retour au formulaire");
 	} else if (($type_profil != "particulier" && $type_profil != "association" && $type_profil != "entreprise")
 		|| ($role != "membre" && $role != "organisateur")) {
 		ecrire_message("erreur", "Le type de profil ou le rôle n'est pas valide.", "inscription.php", "Retour au formulaire");

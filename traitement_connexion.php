@@ -25,14 +25,9 @@ if (isset($_POST["email"]) && $_POST["email"] != "" && $mot_de_passe !== "") {
 	}
 
 	$compatible_bcrypt = mot_de_passe_compatible_bcrypt($mot_de_passe);
-	$est_hache = $ligne && password_get_info($ligne["mot_de_passe"])["algoName"] !== "unknown";
-	$mot_de_passe_valide = false;
-	if ($est_hache) {
-		$mot_de_passe_valide = $compatible_bcrypt && password_verify($mot_de_passe, $ligne["mot_de_passe"]);
-	} else if ($ligne) {
-		// Les anciens comptes ont encore le mot de passe en clair.
-		$mot_de_passe_valide = hash_equals($ligne["mot_de_passe"], $mot_de_passe);
-	}
+	// Les anciens comptes ont encore le mot de passe en clair : mot_de_passe_correspond les accepte.
+	$est_hache = $ligne && mot_de_passe_est_hache($ligne["mot_de_passe"]);
+	$mot_de_passe_valide = $ligne && mot_de_passe_correspond($mot_de_passe, $ligne["mot_de_passe"]);
 
 	if ($mot_de_passe_valide && $ligne["statut"] == "actif" && $ligne["email_verifie_le"] === null) {
 		session_regenerate_id(true);
