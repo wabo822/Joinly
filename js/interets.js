@@ -7,18 +7,36 @@
 		return;
 	}
 	var cases = formulaire.querySelectorAll("input[type='checkbox']");
+	var erreur = document.getElementById("erreur-interets");
 
-	function mettreAJour() {
-		var coche = false;
+	function auMoinsUn() {
 		var i = 0;
 		while (i < cases.length) {
 			if (cases[i].checked) {
-				coche = true;
+				return true;
 			}
 			i = i + 1;
 		}
-		bouton.disabled = !coche;
+		return false;
 	}
+
+	function mettreAJour() {
+		var coche = auMoinsUn();
+		bouton.disabled = !coche;
+		if (coche && erreur) {
+			erreur.hidden = true;
+		}
+	}
+
+	formulaire.addEventListener("submit", function (evenement) {
+		if (!auMoinsUn()) {
+			evenement.preventDefault();
+			bouton.disabled = true;
+			if (erreur) {
+				erreur.hidden = false;
+			}
+		}
+	});
 
 	var j = 0;
 	while (j < cases.length) {

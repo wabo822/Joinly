@@ -105,20 +105,10 @@ if (!est_connecte()) {
 					$action = "";
 				}
 				try {
-					if ($action === "passer" && $onboarding) {
-						$conn->execute_query(
-							"UPDATE utilisateur SET interets_choisis_le = NOW() WHERE id = ? AND interets_choisis_le IS NULL",
-							[$utilisateur_id]
-						);
-						ecrire_message("ok", "Étape passée. Vous pourrez indiquer vos centres d'intérêt depuis votre compte.", "activites.php", "Voir les activités");
-						$termine = true;
-					} else if ($action === "passer") {
-						ecrire_message("ok", "Cette étape est déjà terminée.", "activites.php", "Voir les activités");
-						$termine = true;
-					} else if ($action === "enregistrer") {
+					if ($action === "enregistrer") {
 						$valides = categories_valides($conn, ids_categories_post());
 						if ($onboarding && count($valides) === 0) {
-							$erreur = "Choisissez au moins un centre d'intérêt, ou passez cette étape.";
+							$erreur = "Choisissez au moins un centre d'intérêt.";
 						} else {
 							enregistrer_interets($conn, $utilisateur_id, $valides);
 							if ($onboarding) {
@@ -178,10 +168,12 @@ if (!est_connecte()) {
 				$i = $i + 1;
 			}
 			echo "</div>\n";
+			if ($onboarding) {
+				echo "<p class=\"message message-erreur\" id=\"erreur-interets\" hidden>Choisissez au moins un centre d'intérêt.</p>\n";
+			}
 			echo "<div class=\"barre-onboarding\">\n";
 			if ($onboarding) {
 				echo "<button class=\"bouton\" type=\"submit\" name=\"action\" value=\"enregistrer\" id=\"bouton-suivant\">Suivant</button>\n";
-				echo "<button class=\"bouton bouton-secondaire\" type=\"submit\" name=\"action\" value=\"passer\">Passer</button>\n";
 			} else {
 				echo "<button class=\"bouton\" type=\"submit\" name=\"action\" value=\"enregistrer\" id=\"bouton-suivant\" data-facultatif=\"1\">Enregistrer</button>\n";
 				echo "<a class=\"bouton bouton-secondaire\" href=\"compte.php\">Retour</a>\n";

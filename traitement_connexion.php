@@ -3,9 +3,13 @@ require "config.php";
 require "verification_email.php";
 require "mots_de_passe.php";
 
-ecrire_entete("Connexion");
-
 $mot_de_passe = lire_mot_de_passe($_POST["mot_de_passe"] ?? null);
+$message_type = "";
+$message_texte = "";
+$message_url = "";
+$message_libelle = "";
+$rediriger_interets = false;
+
 if (isset($_POST["email"]) && $_POST["email"] != "" && $mot_de_passe !== "") {
 
 	$email = trim($_POST["email"]);
@@ -34,7 +38,10 @@ if (isset($_POST["email"]) && $_POST["email"] != "" && $mot_de_passe !== "") {
 		session_regenerate_id(true);
 		unset($_SESSION["utilisateur_id"], $_SESSION["nom"], $_SESSION["role"]);
 		retenir_verification($ligne["id"], $ligne["email"]);
-		ecrire_message("erreur", "Confirmez votre adresse avant de vous connecter.", "verifier_email.php", "Vérifier mon adresse");
+		$message_type = "erreur";
+		$message_texte = "Confirmez votre adresse avant de vous connecter.";
+		$message_url = "verifier_email.php";
+		$message_libelle = "Vérifier mon adresse";
 	} else if ($mot_de_passe_valide && $ligne["statut"] == "actif") {
 		if (!$est_hache && $compatible_bcrypt) {
 			$hachage = password_hash($mot_de_passe, PASSWORD_BCRYPT);
@@ -49,23 +56,40 @@ if (isset($_POST["email"]) && $_POST["email"] != "" && $mot_de_passe !== "") {
 		$_SESSION["utilisateur_id"] = $ligne["id"];
 		$_SESSION["nom"] = $ligne["nom"];
 		$_SESSION["role"] = $ligne["role"];
-		$suite = "activites.php";
-		$libelle_suite = "Voir les activités";
-		$message = "Connexion réussie. Bienvenue, " . $ligne["nom"] . ".";
 		if ($ligne["interets_choisis_le"] === null) {
-			$suite = "interets.php";
-			$libelle_suite = "Choisir mes centres d'intérêt";
-			$message = $message . " Indiquez vos centres d'intérêt pour des activités plus adaptées.";
+			$rediriger_interets = true;
+		} else {
+			$message_type = "ok";
+			$message_texte = "Connexion réussie. Bienvenue, " . $ligne["nom"] . ".";
+			$message_url = "activites.php";
+			$message_libelle = "Voir les activités";
 		}
-		ecrire_message("ok", $message, $suite, $libelle_suite);
 	} else if ($mot_de_passe_valide) {
-		ecrire_message("erreur", "Ce compte est suspendu. Contactez l'administrateur.", "connexion.php", "Retour à la connexion");
+		$message_type = "erreur";
+		$message_texte = "Ce compte est suspendu. Contactez l'administrateur.";
+		$message_url = "connexion.php";
+		$message_libelle = "Retour à la connexion";
 	} else {
-		ecrire_message("erreur", "Adresse e-mail ou mot de passe incorrect.", "connexion.php", "Retour à la connexion");
+		$message_type = "erreur";
+		$message_texte = "Adresse e-mail ou mot de passe incorrect.";
+		$message_url = "connexion.php";
+		$message_libelle = "Retour à la connexion";
 	}
 } else {
-	ecrire_message("erreur", "Merci de renseigner l'adresse e-mail et le mot de passe.", "connexion.php", "Retour à la connexion");
+	$message_type = "erreur";
+	$message_texte = "Merci de renseigner l'adresse e-mail et le mot de passe.";
+	$message_url = "connexion.php";
+	$message_libelle = "Retour à la connexion";
 }
+
+if ($rediriger_interets) {
+	$conn->close();
+	header("Location: interets.php");
+	exit;
+}
+
+ecrire_entete("Connexion");
+ecrire_message($message_type, $message_texte, $message_url, $message_libelle);
 
 $conn->close();
 ecrire_pied();
