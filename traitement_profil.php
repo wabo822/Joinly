@@ -1,30 +1,26 @@
 <?php
 require "config.php";
-require "verification_email.php";
 require "mots_de_passe.php";
 
 ecrire_entete("Modifier mon profil");
 
 if (!est_connecte()) {
 	ecrire_message("erreur", "Vous devez être connecté.", "connexion.php", "Se connecter");
-} else if (!csrf_email_valide()) {
+} else if (!csrf_valide()) {
 	ecrire_message("erreur", "Formulaire expiré.", "compte.php", "Retour à mon compte");
-} else if (!(isset($_POST["nom"]) && $_POST["nom"] != ""
-	&& isset($_POST["email"]) && $_POST["email"] != ""
-	&& isset($_POST["type_profil"]) && $_POST["type_profil"] != "")) {
-	ecrire_message("erreur", "Le nom, l'adresse e-mail et le type de profil sont obligatoires.", "compte.php", "Retour à mon compte");
+} else if (isset($_POST["email"]) || isset($_POST["id"]) || isset($_POST["utilisateur_id"])) {
+	ecrire_message("erreur", "L’adresse e-mail et l’identifiant ne sont pas modifiables.", "compte.php", "Retour à mon compte");
 } else {
-	$utilisateur_id = $_SESSION["utilisateur_id"] + 0;
-	$nom = trim($_POST["nom"]);
-	$email = trim($_POST["email"]);
-	$type_profil = trim($_POST["type_profil"]);
+	$utilisateur_id = (int) $_SESSION["utilisateur_id"];
+	$nom = is_string($_POST["nom"] ?? null) ? trim($_POST["nom"]) : "";
+	$type_profil = is_string($_POST["type_profil"] ?? null) ? trim($_POST["type_profil"]) : "";
 	$mot_de_passe_actuel = lire_mot_de_passe($_POST["mot_de_passe_actuel"] ?? null);
 	$mot_de_passe = lire_mot_de_passe($_POST["mot_de_passe"] ?? null);
 	$mot_de_passe_confirmation = lire_mot_de_passe($_POST["mot_de_passe_confirmation"] ?? null);
 	$changer_mot_de_passe = $mot_de_passe_actuel !== "" || $mot_de_passe !== "" || $mot_de_passe_confirmation !== "";
 
-	if (!adresse_verifiable($email)) {
-		ecrire_message("erreur", "Adresse e-mail invalide.", "compte.php", "Retour à mon compte");
+	if (!preg_match('/^.{1,100}$/uD', $nom)) {
+		ecrire_message("erreur", "Le nom doit contenir entre 1 et 100 caractères.", "compte.php", "Retour à mon compte");
 	} else if ($type_profil != "particulier" && $type_profil != "association" && $type_profil != "entreprise") {
 		ecrire_message("erreur", "Le type de profil n'est pas valide.", "compte.php", "Retour à mon compte");
 	} else if ($changer_mot_de_passe && ($mot_de_passe_actuel === "" || $mot_de_passe === "" || $mot_de_passe_confirmation === "")) {
@@ -38,57 +34,20 @@ if (!est_connecte()) {
 	} else if ($changer_mot_de_passe && !mot_de_passe_actuel_correct($conn, $utilisateur_id, $mot_de_passe_actuel)) {
 		ecrire_message("erreur", "Le mot de passe actuel est incorrect.", "compte.php", "Retour à mon compte");
 	} else {
-		$sql_verif = "SELECT id FROM utilisateur WHERE email = ? AND id <> ?";
-		$stmt_verif = $conn->prepare($sql_verif);
-		$existe = false;
-		if ($stmt_verif) {
-			$stmt_verif->bind_param("si", $email, $utilisateur_id);
-			$stmt_verif->execute();
-			if ($stmt_verif->get_result()->fetch_assoc()) {
-				$existe = true;
-			}
-			$stmt_verif->close();
-		}
-
-		if ($existe) {
-			ecrire_message("erreur", "Un autre compte utilise déjà cette adresse e-mail.", "compte.php", "Retour à mon compte");
+		// Seul le compte de la session peut être modifié, jamais son identifiant ou son e-mail.
+		if ($changer_mot_de_passe) {
+			$ok = $conn->execute_query("UPDATE utilisateur SET nom = ?, type_profil = ?, mot_de_passe = ? WHERE id = ?",
+				[$nom, $type_profil, password_hash($mot_de_passe, PASSWORD_BCRYPT), $utilisateur_id]);
 		} else {
-			$ok = false;
-			if ($mot_de_passe !== "") {
-				$hachage = password_hash($mot_de_passe, PASSWORD_BCRYPT);
-				$sql = "UPDATE utilisateur SET nom = ?, type_profil = ?, mot_de_passe = ? WHERE id = ?";
-				$stmt = $conn->prepare($sql);
-				if ($stmt) {
-					$stmt->bind_param("sssi", $nom, $type_profil, $hachage, $utilisateur_id);
-					if ($stmt->execute()) {
-						$ok = true;
-					}
-					$stmt->close();
-				}
-			} else {
-				$sql = "UPDATE utilisateur SET nom = ?, type_profil = ? WHERE id = ?";
-				$stmt = $conn->prepare($sql);
-				if ($stmt) {
-					$stmt->bind_param("ssi", $nom, $type_profil, $utilisateur_id);
-					if ($stmt->execute()) {
-						$ok = true;
-					}
-					$stmt->close();
-				}
-			}
-
-			if ($ok) {
-				$_SESSION["nom"] = $nom;
-				$actuel = $conn->execute_query("SELECT email FROM utilisateur WHERE id = ?", [$utilisateur_id])->fetch_assoc();
-				if ($actuel["email"] !== $email) {
-					retenir_verification($utilisateur_id, $email);
-					proposer_envoi($conn);
-				} else {
-					ecrire_message("ok", "Votre profil a été mis à jour.", "compte.php", "Retour à mon compte");
-				}
-			} else {
-				ecrire_message("erreur", "La mise à jour a échoué.", "compte.php", "Retour à mon compte");
-			}
+			$ok = $conn->execute_query("UPDATE utilisateur SET nom = ?, type_profil = ? WHERE id = ?",
+				[$nom, $type_profil, $utilisateur_id]);
+		}
+		if ($ok) {
+			$_SESSION["nom"] = $nom;
+			$_SESSION["type_profil"] = $type_profil;
+			ecrire_message("ok", "Votre profil a été mis à jour.", "compte.php", "Retour à mon compte");
+		} else {
+			ecrire_message("erreur", "La mise à jour a échoué.", "compte.php", "Retour à mon compte");
 		}
 	}
 }

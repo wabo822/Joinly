@@ -40,10 +40,20 @@ function echapper($texte) {
 	return htmlspecialchars($texte, ENT_QUOTES, "UTF-8");
 }
 
+function champ_csrf() {
+    $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+    echo '<input type="hidden" name="csrf" value="' . echapper($_SESSION['csrf']) . '">';
+}
+
+function csrf_valide() {
+    return isset($_SESSION['csrf']) && is_string($_POST['csrf'] ?? null)
+        && hash_equals($_SESSION['csrf'], $_POST['csrf']);
+}
+
 // Si le compte a été suspendu, on le déconnecte.
 if (isset($_SESSION["utilisateur_id"])) {
 	$id_session = $_SESSION["utilisateur_id"] + 0;
-	$req = $conn->prepare("SELECT nom, role, statut, interets_choisis_le FROM utilisateur WHERE id = ?");
+	$req = $conn->prepare("SELECT nom, role, type_profil, statut, interets_choisis_le FROM utilisateur WHERE id = ?");
 	if ($req) {
 		$req->bind_param("i", $id_session);
 		$req->execute();
@@ -52,20 +62,25 @@ if (isset($_SESSION["utilisateur_id"])) {
 		if ($compte && $compte["statut"] == "actif") {
 			$_SESSION["nom"] = $compte["nom"];
 			$_SESSION["role"] = $compte["role"];
+			$_SESSION["type_profil"] = $compte["type_profil"];
 			if ($compte["interets_choisis_le"] === null && !page_sans_choix_interets()) {
 				$conn->close();
 				header("Location: interets.php");
 				exit;
 			}
 		} else {
-			session_destroy();
-			session_start();
+			$_SESSION = [];
+			session_regenerate_id(true);
 		}
 	}
 }
 
 function est_connecte() {
 	return isset($_SESSION["utilisateur_id"]);
+}
+
+function est_association() {
+	return est_connecte() && ($_SESSION["type_profil"] ?? "") === "association";
 }
 
 function est_organisateur() {
@@ -188,6 +203,7 @@ function ecrire_entete($titre_page) {
 	echo "<ul>\n";
 	echo "<li><a href=\"index.php\">Accueil</a></li>\n";
 	echo "<li><a href=\"activites.php\">Activités</a></li>\n";
+	echo "<li><a href=\"forum.php\">Forum</a></li>\n";
 	echo "<li><a href=\"faq.php\">FAQ</a></li>\n";
 	echo "<li><a href=\"contact.php\">Contact</a></li>\n";
 	if (est_connecte()) {
@@ -197,7 +213,6 @@ function ecrire_entete($titre_page) {
 		}
 		if (est_admin()) {
 			echo "<li><a href=\"admin.php\">Administration</a></li>\n";
-			echo "<li><a href=\"dashboard.php\">Tableau de bord</a></li>\n";
 		}
 		echo "<li>";
 		echo "<form action=\"deconnexion.php\" method=\"post\" class=\"form-deconnexion\">";

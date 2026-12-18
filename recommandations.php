@@ -6,7 +6,7 @@ function sql_activites_ouvertes() {
 			DATE_FORMAT(a.heure_debut, '%H:%i') AS heure_debut,
 			c.nom AS categorie_nom,
 			u.nom AS organisateur_nom,
-			(a.nb_places - (SELECT COUNT(*) FROM inscription i WHERE i.activite_id = a.id)) AS places_restantes
+			(a.nb_places - (SELECT COALESCE(SUM(i.nb_participants), 0) FROM inscription i WHERE i.activite_id = a.id)) AS places_restantes
 		FROM activite a
 		INNER JOIN categorie c ON a.categorie_id = c.id
 		INNER JOIN utilisateur u ON a.organisateur_id = u.id
@@ -16,7 +16,7 @@ function sql_activites_ouvertes() {
 				SELECT 1 FROM inscription deja
 				WHERE deja.activite_id = a.id AND deja.utilisateur_id = ?
 			)
-			AND (a.nb_places - (SELECT COUNT(*) FROM inscription places WHERE places.activite_id = a.id)) > 0";
+			AND (a.nb_places - (SELECT COALESCE(SUM(places.nb_participants), 0) FROM inscription places WHERE places.activite_id = a.id)) > 0";
 }
 
 function lire_activites_preparees($conn, $sql, $params) {
@@ -56,7 +56,7 @@ function activites_selon_interets($conn, $utilisateur_id, $limite) {
 function activites_populaires($conn, $utilisateur_id, $limite) {
 	$sql = sql_activites_ouvertes() . "
 		ORDER BY (
-				SELECT COUNT(*) FROM inscription pop WHERE pop.activite_id = a.id
+				SELECT COALESCE(SUM(pop.nb_participants), 0) FROM inscription pop WHERE pop.activite_id = a.id
 			) DESC, a.date_debut ASC, a.heure_debut ASC
 		LIMIT " . $limite;
 	return lire_activites_preparees($conn, $sql, [$utilisateur_id, $utilisateur_id]);

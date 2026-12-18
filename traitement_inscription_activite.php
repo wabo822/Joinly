@@ -1,100 +1,83 @@
 <?php
 require "config.php";
 
+// Les réservations et les modifications de capacité verrouillent la même activité.
+function enregistrer_inscription($conn, $activite_id, $action, $nombre) {
+	$uid = (int) $_SESSION["utilisateur_id"];
+	$conn->begin_transaction();
+	try {
+		$activite = $conn->execute_query(
+			"SELECT organisateur_id, nb_places, TIMESTAMP(date_debut, heure_debut) < NOW() AS passee
+			 FROM activite WHERE id = ? FOR UPDATE", [$activite_id]
+		)->fetch_assoc();
+		if (!$activite) {
+			throw new DomainException("Activité introuvable.");
+		}
+		$inscription = $conn->execute_query(
+			"SELECT id, nb_participants FROM inscription WHERE utilisateur_id = ? AND activite_id = ?",
+			[$uid, $activite_id]
+		)->fetch_assoc();
+
+		if ($action === "annuler") {
+			if (!$inscription) {
+				throw new DomainException("Aucune inscription à annuler.");
+			}
+			$conn->execute_query("DELETE FROM inscription WHERE id = ?", [$inscription["id"]]);
+			$nombre = (int) $inscription["nb_participants"];
+			$message = $nombre === 1 ? "Inscription annulée. La place est libérée." : "Inscription annulée. Les $nombre places sont libérées.";
+		} else {
+			if ((int) $activite["organisateur_id"] === $uid) {
+				throw new DomainException("Vous ne pouvez pas rejoindre une activité que vous organisez.");
+			}
+			if ($activite["passee"]) {
+				throw new DomainException("Cette activité a déjà commencé.");
+			}
+			if ($inscription) {
+				throw new DomainException("Vous êtes déjà inscrit à cette activité.");
+			}
+			$places_prises = $conn->execute_query(
+				"SELECT COALESCE(SUM(nb_participants), 0) FROM inscription WHERE activite_id = ?", [$activite_id]
+			)->fetch_row()[0];
+			$reste = $activite["nb_places"] - $places_prises;
+			if ($nombre > $reste) {
+				throw new DomainException("Nombre de places insuffisant. Places disponibles : $reste.");
+			}
+			$conn->execute_query(
+				"INSERT INTO inscription (utilisateur_id, activite_id, nb_participants, date_inscription) VALUES (?, ?, ?, NOW())",
+				[$uid, $activite_id, $nombre]
+			);
+			$message = $nombre === 1 ? "Votre place est réservée." : "Les $nombre places de votre association sont réservées.";
+		}
+		$conn->commit();
+		return $message;
+	} catch (Throwable $e) {
+		$conn->rollback();
+		throw $e;
+	}
+}
+
 ecrire_entete("Inscription à une activité");
-
-$action = "";
-if (isset($_POST["action"])) {
-	$action = trim($_POST["action"]);
-}
-
-$activite_id = 0;
-if (isset($_POST["activite_id"])) {
-	$activite_id = $_POST["activite_id"] + 0;
-}
-
+$activite_id = filter_var($_POST["activite_id"] ?? null, FILTER_VALIDATE_INT);
+$action = $_POST["action"] ?? "";
+$nombre = filter_var($_POST["nb_participants"] ?? (est_association() ? null : 1), FILTER_VALIDATE_INT);
 $retour = "activite.php?id=" . $activite_id;
 
 if (!est_connecte()) {
 	ecrire_message("erreur", "Vous devez être connecté.", "connexion.php", "Se connecter");
-} else if ($activite_id < 1) {
-	ecrire_message("erreur", "Activité manquante.", "activites.php", "Retour à la liste");
-} else if ($action != "rejoindre" && $action != "annuler") {
-	ecrire_message("erreur", "Action inconnue.", "activites.php", "Retour à la liste");
-} else if ($action == "annuler") {
-	$utilisateur_id = $_SESSION["utilisateur_id"] + 0;
-	$sql = "DELETE FROM inscription WHERE utilisateur_id = ? AND activite_id = ?";
-	$stmt = $conn->prepare($sql);
-	if ($stmt) {
-		$stmt->bind_param("ii", $utilisateur_id, $activite_id);
-		$stmt->execute();
-		if ($stmt->affected_rows > 0) {
-			ecrire_message("ok", "Votre inscription a été annulée. La place est de nouveau disponible.", $retour, "Retour à la fiche");
-		} else {
-			ecrire_message("erreur", "Aucune inscription à annuler n'a été trouvée.", $retour, "Retour à la fiche");
-		}
-		$stmt->close();
-	} else {
-		ecrire_message("erreur", "Impossible d'annuler l'inscription.", $retour, "Retour à la fiche");
-	}
+} else if (!csrf_valide() || $activite_id < 1 || !in_array($action, ["rejoindre", "annuler"], true)) {
+	ecrire_message("erreur", "Demande invalide. Rechargez la fiche.", "activites.php", "Retour à la liste");
+} else if ($action === "rejoindre" && ($nombre < 1 || (!est_association() && $nombre !== 1))) {
+	ecrire_message("erreur", "Indiquez un nombre entier positif. Seules les associations peuvent réserver plusieurs places.", $retour, "Retour à la fiche");
 } else {
-	$utilisateur_id = $_SESSION["utilisateur_id"] + 0;
-
-	$sql = "SELECT a.id, a.organisateur_id,
-			(a.date_debut < CURDATE()) AS est_passee,
-			(a.nb_places - (SELECT COUNT(*) FROM inscription i WHERE i.activite_id = a.id)) AS places_restantes
-		FROM activite a
-		WHERE a.id = ?";
-	$stmt = $conn->prepare($sql);
-	$activite = null;
-	if ($stmt) {
-		$stmt->bind_param("i", $activite_id);
-		$stmt->execute();
-		$activite = $stmt->get_result()->fetch_assoc();
-		$stmt->close();
-	}
-
-	if (!$activite) {
-		ecrire_message("erreur", "Activité introuvable.", $retour, "Retour à la fiche");
-	} else if (($activite["organisateur_id"] + 0) == $utilisateur_id) {
-		ecrire_message("erreur", "Vous ne pouvez pas rejoindre une activité que vous organisez.", $retour, "Retour à la fiche");
-	} else if (($activite["est_passee"] + 0) == 1) {
-		ecrire_message("erreur", "Cette activité est déjà passée.", $retour, "Retour à la fiche");
-	} else if (($activite["places_restantes"] + 0) <= 0) {
-		ecrire_message("erreur", "Il n'y a plus de place disponible.", $retour, "Retour à la fiche");
-	} else {
-		$sql_deja = "SELECT id FROM inscription WHERE utilisateur_id = ? AND activite_id = ?";
-		$stmt_deja = $conn->prepare($sql_deja);
-		$deja = false;
-		if ($stmt_deja) {
-			$stmt_deja->bind_param("ii", $utilisateur_id, $activite_id);
-			$stmt_deja->execute();
-			if ($stmt_deja->get_result()->fetch_assoc()) {
-				$deja = true;
-			}
-			$stmt_deja->close();
-		}
-
-		if ($deja) {
-			ecrire_message("erreur", "Vous êtes déjà inscrit à cette activité.", $retour, "Retour à la fiche");
-		} else {
-			$sql_ins = "INSERT INTO inscription (utilisateur_id, activite_id, date_inscription) VALUES (?, ?, NOW())";
-			$stmt_ins = $conn->prepare($sql_ins);
-			if ($stmt_ins) {
-				$stmt_ins->bind_param("ii", $utilisateur_id, $activite_id);
-				if ($stmt_ins->execute()) {
-					ecrire_message("ok", "Votre inscription à l'activité a bien été enregistrée.", $retour, "Retour à la fiche");
-				} else {
-					ecrire_message("erreur", "Impossible d'enregistrer l'inscription.", $retour, "Retour à la fiche");
-				}
-				$stmt_ins->close();
-			} else {
-				ecrire_message("erreur", "Impossible d'enregistrer l'inscription.", $retour, "Retour à la fiche");
-			}
-		}
+	try {
+		$message = enregistrer_inscription($conn, $activite_id, $action, $nombre);
+		ecrire_message("ok", $message, $retour, "Retour à la fiche");
+	} catch (DomainException $e) {
+		ecrire_message("erreur", $e->getMessage(), $retour, "Retour à la fiche");
+	} catch (Throwable $e) {
+		error_log("JoinLy : inscription impossible (" . get_class($e) . ").");
+		ecrire_message("erreur", "Impossible d’enregistrer votre demande. Réessayez.", $retour, "Retour à la fiche");
 	}
 }
-
 $conn->close();
 ecrire_pied();
-?>

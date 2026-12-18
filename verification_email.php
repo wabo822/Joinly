@@ -5,16 +5,6 @@ function adresse_verifiable($email) {
     return is_string($email) && strlen($email) <= 150 && filter_var($email, FILTER_VALIDATE_EMAIL);
 }
 
-function champ_csrf_email() {
-    $_SESSION['csrf_email'] ??= bin2hex(random_bytes(32));
-    echo '<input type="hidden" name="csrf" value="' . echapper($_SESSION['csrf_email']) . '">';
-}
-
-function csrf_email_valide() {
-    return isset($_SESSION['csrf_email']) && is_string($_POST['csrf'] ?? null)
-        && hash_equals($_SESSION['csrf_email'], $_POST['csrf']);
-}
-
 function parametres_email() {
     $fichier = getenv('JOINLY_MAIL_CONFIG') ?: '/etc/joinly-simple/mail.json';
     $config = json_decode(file_get_contents($fichier), true, 512, JSON_THROW_ON_ERROR);
@@ -54,11 +44,9 @@ function retenir_verification($id, $email) {
 function compte_a_verifier($conn, $contexte) {
     $user = $conn->execute_query('SELECT email, email_verifie_le, statut FROM utilisateur WHERE id = ? FOR UPDATE',
         [$contexte['id']])->fetch_assoc();
-    $id_connecte = $_SESSION['utilisateur_id'] ?? null;
-    $inscription = $user && $user['email_verifie_le'] === null && $user['email'] === $contexte['email'];
-    $changement = $user && (int) $id_connecte === $contexte['id'] && $user['email'] !== $contexte['email'];
-    if (!$user || $user['statut'] !== 'actif' || (!$inscription && !$changement)
-        || ($id_connecte !== null && (int) $id_connecte !== $contexte['id'])) {
+    // Seule l’adresse fournie à la création du compte peut être confirmée.
+    if (!$user || $user['statut'] !== 'actif' || $user['email_verifie_le'] !== null
+        || $user['email'] !== $contexte['email'] || est_connecte()) {
         throw new DomainException('Cette vérification ne correspond plus au compte.');
     }
 }
@@ -134,15 +122,12 @@ function confirmer_code($conn, $contexte, $code) {
             $conn->commit();
             return false;
         }
-        $conn->execute_query('UPDATE utilisateur SET email = ?, email_verifie_le = NOW() WHERE id = ?', [$email, $id]);
+        $conn->execute_query('UPDATE utilisateur SET email_verifie_le = NOW() WHERE id = ?', [$id]);
         $conn->execute_query('DELETE FROM verification_email WHERE utilisateur_id = ?', [$id]);
         $conn->commit();
         return true;
     } catch (Throwable $e) {
         $conn->rollback();
-        if ($e instanceof mysqli_sql_exception && $e->getCode() === 1062) {
-            throw new DomainException('Cette adresse e-mail est déjà utilisée.');
-        }
         throw $e;
     }
 }
